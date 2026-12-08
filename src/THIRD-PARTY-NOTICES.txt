@@ -1,0 +1,6 @@
+Kana stroke-order data used by the training guide is derived from KanjiVG by Ulrich Apel and contributors.
+The extracted kana dataset is distributed under Creative Commons Attribution-ShareAlike 3.0 (CC BY-SA 3.0).
+Source dataset: https://github.com/karimghezali/fude-kana-data
+Original project: https://kanjivg.tagaini.net/
+Changes in this project: stroke paths are rendered as grey guides with blue direction arrows and numbered start points inside the practice cell.
+License: https://creativecommons.org/licenses/by-sa/3.0/

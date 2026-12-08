@@ -1,0 +1,153 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;600;700&display=swap');
+:root{--ink:#22251f;--muted:#85877e;--paper:#f6f3ed;--card:#fffefa;--line:#e9e5dc;--green:#657a61;--green-dark:#354a39;--pink:#f1dcd7;--sand:#eee5d3;--soft-green:#e4eadf;--red:#c75c55;--shadow:0 12px 35px rgba(48,48,38,.06)}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:'DM Sans','Noto Sans JP',sans-serif}button,input,textarea{font:inherit}button{cursor:pointer}.app-shell{min-height:100vh}.sidebar{position:fixed;inset:0 auto 0 0;width:260px;background:#eeece4;padding:28px 20px;display:flex;flex-direction:column;z-index:10;border-right:1px solid #e4e0d7}.brand{display:flex;align-items:center;gap:12px;color:var(--ink);text-decoration:none;margin:0 0 54px 7px}.brand-mark{width:42px;height:42px;border-radius:13px;background:var(--green-dark);color:#fff;display:grid;place-items:center;font:24px 'Noto Sans JP'}.brand b{display:block;font-size:17px;letter-spacing:.04em}.brand small{display:block;color:var(--muted);font-size:11px;margin-top:3px}.side-label,.eyebrow{font-size:10px;font-weight:700;letter-spacing:.15em;color:#99998e}.side-label{margin:0 0 12px 9px}.main-nav{display:grid;gap:5px}.nav-link,.lesson-head,.lesson-subnav button{border:0;background:transparent;text-align:left;color:#686b62;border-radius:10px;padding:12px 10px;display:flex;align-items:center;gap:12px;font-size:13px}.nav-link span{width:22px;text-align:center;font-size:16px;color:#8c9585}.nav-link.active,.lesson-head.active{background:#fffefa;color:var(--green-dark);font-weight:700}.lesson-label{margin-top:34px}.lesson-head{width:100%;gap:10px}.lesson-number,.step-no{width:34px;height:34px;border-radius:10px;background:#e8e1d3;display:grid;place-items:center;color:#6b765f;font-size:11px;font-weight:700}.lesson-head b,.lesson-head small{display:block}.lesson-head b{font-size:13px}.lesson-head small{font-size:10px;color:var(--muted);margin-top:3px}.chevron{margin-left:auto}.lesson-subnav{margin:6px 0 0 48px;display:grid;gap:2px}.lesson-subnav button{font-size:11px;padding:9px 10px}.lesson-subnav button:hover,.lesson-subnav button.active{background:#e5e5da;color:var(--green-dark)}.sidebar-bottom{margin-top:auto}.progress-mini{background:#e6e4da;padding:14px;border-radius:12px}.progress-top{display:flex;justify-content:space-between;font-size:10px;color:#76796f}.progress-track{height:5px;background:#d4d4c8;border-radius:8px;margin-top:10px;overflow:hidden}.progress-track i{height:100%;width:0;background:var(--green);display:block;transition:width .3s}.sidebar-bottom p{font-size:10px;color:#99998e;margin:16px 8px 0}.main-area{margin-left:260px;max-width:1600px;padding:0 54px;min-height:100vh}.topbar{height:78px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.breadcrumbs{font-size:10px;letter-spacing:.14em;color:#9b9b91;font-weight:700}.breadcrumbs span{margin:0 10px;color:#c7c3b9}.breadcrumbs b{color:#55594f}.top-actions{display:flex;align-items:center;gap:18px}.streak{font-size:11px;color:#8b8b80}.streak b{color:var(--green-dark)}.avatar{width:34px;height:34px;border-radius:50%;background:#e4e9de;color:var(--green-dark);display:grid;place-items:center;font-family:'Noto Sans JP'}.mobile-menu{display:none;border:0;background:transparent;font-size:20px}.page{display:none;padding:42px 0 70px;max-width:1120px;margin:auto}.page.active{display:block}.welcome-row{display:flex;justify-content:space-between;align-items:end;margin-bottom:28px}.welcome-row h1,.page-intro h1{font-size:clamp(38px,5vw,62px);letter-spacing:-.055em;line-height:1.04;margin:14px 0}.accent-dot{color:#b77c67}.lead{color:#85877e;line-height:1.7;font-size:14px;margin:0}.date-chip{font-size:11px;color:#7e8177;background:#eeece4;padding:10px 14px;border-radius:30px}.hero-card{position:relative;overflow:hidden;background:var(--green-dark);color:#fff;border-radius:20px;padding:42px 48px;min-height:285px;display:flex;align-items:center;box-shadow:var(--shadow)}.hero-copy{position:relative;z-index:2;max-width:450px}.pill{font-size:9px;letter-spacing:.14em;font-weight:700;border-radius:30px;background:#edf0e9;color:#64755f;padding:7px 11px;display:inline-block}.pill.light{background:#ffffff20;color:#dfe7d9}.hero-card h2{font-size:36px;line-height:1.12;letter-spacing:-.04em;margin:20px 0 12px}.hero-card p{color:#d1d9ce;font-size:13px;line-height:1.7;max-width:370px;margin:0 0 23px}.hero-japanese{position:absolute;right:17%;top:16px;font:76px/1.03 'Noto Sans JP';color:#dfe7d9;opacity:.22;transform:rotate(8deg);z-index:1}.hero-japanese span{padding-left:42px}.hero-orbit{position:absolute;width:310px;height:310px;border:1px solid #ffffff20;border-radius:50%;right:7%;top:-10px}.hero-orbit:after{content:"";position:absolute;inset:34px;border:1px solid #ffffff18;border-radius:50%}.btn{border:0;border-radius:9px;padding:12px 17px;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:20px;justify-content:center;transition:.2s}.btn:hover{transform:translateY(-1px)}.btn-light{background:#f8f6ef;color:var(--green-dark)}.btn-dark{background:var(--green-dark);color:white}.btn-outline{background:transparent;border:1px solid #dcd9cf;color:#62665d}.section-heading{display:flex;align-items:end;justify-content:space-between;margin:42px 0 17px}.section-heading h2{font-size:23px;margin:8px 0 0;letter-spacing:-.04em}.muted{color:#9a9b91;font-size:11px}.roadmap{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}.road-card,.content-card{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:21px}.road-icon{width:43px;height:43px;border-radius:12px;display:grid;place-items:center;font:22px 'Noto Sans JP';margin-bottom:20px}.pink{background:var(--pink)}.sand{background:var(--sand)}.green{background:var(--soft-green);font:13px 'DM Sans';font-weight:700}.road-meta{font-size:9px;letter-spacing:.13em;color:#9b9c91;font-weight:700}.road-card h3,.content-card h3{font-size:16px;margin:9px 0}.road-card p,.content-card p{font-size:12px;color:#85877e;line-height:1.7;min-height:42px}.text-btn,.small-link{border:0;background:transparent;color:var(--green);font-size:11px;font-weight:700;padding:5px 0}.continue-card{margin-top:16px;background:#ebe9df;border-radius:15px;padding:23px 26px;display:flex;justify-content:space-between;align-items:center}.continue-card h3{margin:7px 0;font-size:17px}.continue-card p{margin:0;color:#85877e;font-size:12px}.page-intro{margin:18px 0 30px}.page-intro h1{margin-top:13px}.page-intro.compact{margin:24px 0}.tabs,.exercise-tabs{display:flex;gap:8px;border-bottom:1px solid var(--line);margin:25px 0 18px}.tab{border:0;background:transparent;padding:13px 17px;color:#929388;font-size:12px;border-bottom:2px solid transparent}.tab.active{color:var(--green-dark);border-color:var(--green);font-weight:700}.tab span{font-family:'Noto Sans JP';margin-left:8px}.info-strip,.note-card{padding:15px 18px;background:#eeece4;border-radius:11px;color:#77796f;font-size:12px;line-height:1.65}.info-strip b,.note-card b{color:#4d5949}.kana-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:22px 0 32px}.kana-cell{background:var(--card);border:1px solid var(--line);border-radius:11px;min-height:88px;display:grid;place-items:center;gap:2px;padding:10px;cursor:pointer}.kana-cell:hover,.kana-cell.selected{border-color:#9eaf98;background:#f0f3ed}.kana-char{font:28px 'Noto Sans JP'}.kana-romaji{font-size:10px;color:#a0a094}.practice-panel{background:#fffefa;border:1px solid var(--line);border-radius:16px;padding:23px;display:flex;align-items:center;justify-content:space-between;gap:25px}.practice-panel h2{font-size:20px;margin:8px 0}.practice-panel p{font-size:12px;color:#929388}.kana-write{display:flex;align-items:center;gap:14px}.single-canvas{width:150px;height:150px}.canvas-actions{display:grid;gap:8px}.intro-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}.big-symbol{font:34px 'Noto Sans JP';color:#87947e;margin-bottom:12px}.content-card p{min-height:0}.note-card{margin:18px 0 22px}.note-card p{margin-bottom:0}.lesson-banner{background:#e9e8dd;border-radius:16px;padding:27px 32px;display:flex;justify-content:space-between;align-items:center;margin-bottom:22px}.lesson-banner h2{font-size:22px;margin:13px 0 6px}.lesson-banner p{color:#818479;font-size:12px;max-width:500px;line-height:1.6;margin:0}.lesson-kanji{font:54px/1.05 'Noto Sans JP';color:#6e8068;text-align:center}.lesson-kanji small{font:13px 'Noto Sans JP';color:#8f9687}.lesson-list{display:grid;gap:9px}.lesson-step{width:100%;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:14px 17px;display:flex;align-items:center;gap:15px;text-align:left}.lesson-step:hover{border-color:#b3bda9;transform:translateX(2px)}.lesson-step b,.lesson-step small{display:block}.lesson-step b{font-size:13px}.lesson-step small{font-size:11px;color:#929388;margin-top:4px}.step-arrow{margin-left:auto;color:#88947e;font-size:18px}.page-topline{display:flex;align-items:center;justify-content:space-between}.back-link{border:0;background:transparent;color:#72786d;font-size:11px;padding:4px 0}.word-toolbar{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:18px;flex-wrap:wrap}.filter-group{display:flex;gap:5px;background:#eeece4;padding:4px;border-radius:10px}.filter{border:0;background:transparent;color:#8b8c81;padding:8px 12px;border-radius:7px;font-size:10px}.filter.active{background:#fffefa;color:#4f624d;font-weight:700;box-shadow:0 2px 6px #0000000a}.toggle{display:flex;align-items:center;gap:7px;font-size:10px;color:#85877e;cursor:pointer}.toggle input{display:none}.toggle-ui{width:27px;height:15px;background:#d7d6cd;border-radius:20px;position:relative}.toggle-ui:after{content:"";position:absolute;width:11px;height:11px;border-radius:50%;background:white;left:2px;top:2px;transition:.2s}.toggle input:checked+.toggle-ui{background:#80947a}.toggle input:checked+.toggle-ui:after{left:14px}.word-layout{display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:13px;align-items:center}.round-arrow{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:#fffefa;color:#596553;font-size:17px}.word-card{background:#fffefa;border:1px solid var(--line);border-radius:17px;padding:23px 28px;box-shadow:var(--shadow)}.word-card-top{display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#9a9b91}.status-chip{border-radius:20px;padding:6px 10px;background:#f0eee7;color:#9a9b91;font-size:9px}.status-chip.good{background:#e3eee0;color:#4e7651}.status-chip.bad{background:#f6e3e0;color:#bd5d54}.word-main{text-align:center;padding:18px 0 20px}.japanese-word{font:clamp(40px,6vw,64px) 'Noto Sans JP';letter-spacing:.05em;color:#30362e;transition:.2s}.word-reading{font:12px 'Noto Sans JP';color:#a1a195;margin-top:6px}.word-translation{font-size:13px;color:#777b70;margin-top:9px}.word-translation.hidden,.reading-translation.hidden{visibility:hidden}.write-heading{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding-top:17px;font-size:9px;letter-spacing:.12em;color:#96978c;font-weight:700}.character-canvases{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:15px 0}.character-box{position:relative;width:105px}.character-box canvas{width:105px;height:105px;display:block;touch-action:none;border:1px solid #e4e2d9;border-radius:5px;background-color:#fffefa;background-image:linear-gradient(to right,transparent 49.5%,#d7d9d1 50%,transparent 50.5%),linear-gradient(to bottom,transparent 49.5%,#d7d9d1 50%,transparent 50.5%);}.character-box small{display:block;text-align:center;color:#a1a195;font-size:10px;margin-top:5px}.erase-char{position:absolute;right:-5px;top:-7px;border:0;border-radius:50%;width:21px;height:21px;background:#ecebe4;color:#73776d;font-size:12px}.typing-check{border-top:1px solid var(--line);padding-top:15px;display:grid;grid-template-columns:1fr auto;gap:8px}.typing-check label{grid-column:1/-1;font-size:10px;color:#8f9086}.typing-check input,.final-writing textarea{border:1px solid #e3e1d8;border-radius:8px;padding:12px;background:#fbfaf6;outline:none;min-width:0;font:16px 'Noto Sans JP'}.typing-check input:focus,.final-writing textarea:focus{border-color:#a8b59f}.typing-check .btn{padding:10px 15px}.feedback{font-size:11px;color:#85877e;min-height:18px;margin:10px 0}.feedback.success{color:#4e8655}.feedback.error{color:#bd5d54}.word-card-bottom{border-top:1px solid var(--line);padding-top:14px;display:flex;justify-content:space-between;gap:10px}.hint-line{font-size:10px;color:#99998e;line-height:1.6;margin:16px 4px}.grammar-layout{display:grid;grid-template-columns:240px 1fr;gap:16px}.grammar-menu{display:grid;align-content:start;gap:6px}.grammar-choice{border:1px solid var(--line);background:#fffefa;text-align:left;border-radius:10px;padding:12px;font-size:11px;color:#77796f}.grammar-choice.active{border-color:#9daa96;color:#465b43;background:#f0f3ed}.grammar-detail{background:#fffefa;border:1px solid var(--line);border-radius:15px;padding:25px}.grammar-detail h2{font-size:22px;margin:8px 0}.grammar-detail p{font-size:12px;line-height:1.8;color:#77796f}.grammar-pattern{font:23px 'Noto Sans JP';background:#f2f1e9;padding:16px;border-radius:9px;margin:17px 0;color:#4b5e47}.grammar-example{padding:12px 0;border-bottom:1px solid var(--line)}.grammar-example:last-of-type{border-bottom:0}.grammar-example .jp{font:17px 'Noto Sans JP';margin-bottom:5px}.grammar-example .ru{font-size:11px;color:#8d8f84}.grammar-write{margin-top:18px;padding-top:16px;border-top:1px solid var(--line)}.grammar-write textarea{width:100%;height:72px;border:1px solid var(--line);border-radius:8px;padding:12px;font:16px 'Noto Sans JP';background:#fbfaf6}.exercise-panel,.reading-card,.quiz-card,.final-writing{background:#fffefa;border:1px solid var(--line);border-radius:15px;padding:24px;margin-top:15px}.exercise-title{display:flex;justify-content:space-between;align-items:center}.exercise-title h2,.quiz-card h2,.final-writing h2{font-size:20px;margin:5px 0 12px}.exercise-item{padding:15px 0;border-bottom:1px solid var(--line)}.exercise-item:last-child{border:0}.exercise-item p{font-size:13px;line-height:1.6}.exercise-item .jp{font:18px 'Noto Sans JP';color:#30362e}.exercise-item input{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font:15px 'Noto Sans JP';background:#fbfaf6}.exercise-actions{display:flex;justify-content:space-between;align-items:center;margin-top:15px}.reading-top{display:flex;justify-content:space-between;align-items:center}.reading-japanese{font:22px/2 'Noto Sans JP';padding:24px 0;min-height:100px}.reading-japanese .tapword{cursor:pointer;border-radius:4px;padding:2px 3px}.reading-japanese .tapword:hover{background:#e8eee3}.reading-translation{background:#f1f0e9;border-radius:9px;padding:13px;font-size:12px;color:#74776c;line-height:1.7}.reading-actions{display:flex;gap:10px;justify-content:flex-end}.quiz-options{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}.quiz-option{padding:12px;border:1px solid var(--line);border-radius:9px;background:#fbfaf6;text-align:left;font-size:12px}.quiz-option.selected{border-color:#8fa186;background:#eef2e9}.quiz-option.correct{border-color:#7ea27c;background:#e7f0e3}.final-writing textarea{width:100%;min-height:90px;display:block;margin:12px 0}.footer{border-top:1px solid var(--line);padding:20px 0 28px;display:flex;justify-content:space-between;color:#a1a195;font-size:10px}.hidden{display:none!important}
+@media(max-width:1050px){.main-area{padding:0 30px}.sidebar{width:230px}.main-area{margin-left:230px}.roadmap{grid-template-columns:1fr 1fr}.road-card:last-child{grid-column:1/-1}}
+@media(max-width:760px){.sidebar{transform:translateX(-100%);transition:.25s;width:270px;box-shadow:var(--shadow)}.sidebar.open{transform:translateX(0)}.main-area{margin-left:0;padding:0 18px}.topbar{height:64px}.mobile-menu{display:block}.breadcrumbs{font-size:9px}.streak{display:none}.page{padding-top:27px}.welcome-row{align-items:start}.date-chip{display:none}.hero-card{padding:30px 25px;min-height:300px}.hero-card h2{font-size:31px}.hero-japanese{right:7%;font-size:60px}.roadmap{grid-template-columns:1fr}.road-card:last-child{grid-column:auto}.continue-card{align-items:flex-start;gap:15px;flex-direction:column}.practice-panel{align-items:flex-start;flex-direction:column}.kana-write{width:100%;justify-content:space-between}.kana-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.kana-cell{min-height:70px;padding:6px}.kana-char{font-size:24px}.intro-grid{grid-template-columns:1fr}.lesson-banner{padding:22px}.grammar-layout{grid-template-columns:1fr}.grammar-menu{grid-template-columns:repeat(2,1fr)}.word-layout{grid-template-columns:30px minmax(0,1fr) 30px;gap:5px}.round-arrow{width:29px;height:29px}.word-card{padding:18px 13px}.character-box,.character-box canvas{width:86px}.character-box canvas{height:86px}.typing-check{grid-template-columns:1fr}.typing-check label{grid-column:auto}.word-card-bottom{flex-direction:column}.word-toolbar{align-items:flex-start}.quiz-options{grid-template-columns:1fr}.footer{gap:10px;flex-direction:column}}
+@media(max-width:390px){.main-area{padding:0 12px}.kana-grid{grid-template-columns:repeat(4,1fr)}.filter{padding:8px}.japanese-word{font-size:39px}}
+
+/* Единая система рукописной практики: постоянный центральный крест без диагоналей */
+.character-box canvas,.single-canvas,.handwriting-canvas,.handwriting-cell canvas{background-color:#fffefa;background-image:linear-gradient(to right,transparent calc(50% - .5px),rgba(150,155,145,.42) 50%,transparent calc(50% + .5px)),linear-gradient(to bottom,transparent calc(50% - .5px),rgba(150,155,145,.42) 50%,transparent calc(50% + .5px));touch-action:none;}
+.word-main-row{display:flex;align-items:center;justify-content:center;gap:14px;}
+.audio-btn{border:1px solid #e3e1d8;background:#f8f7f1;color:#586b53;border-radius:20px;padding:8px 12px;font-size:11px;white-space:nowrap;}
+.audio-btn:hover{background:#edf1e9;border-color:#aab8a2;}
+.kana-canvas-wrap{display:grid;justify-items:center;gap:9px;}
+.single-canvas{border:1px solid #e4e2d9;border-radius:6px;}
+.handwriting-task{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line);}
+.handwriting-task:last-child{border-bottom:0;}
+.handwriting-task p{margin:0 0 7px;font-size:13px;line-height:1.7;}
+.handwriting-task .task-hint{font-size:11px;color:#929388;}
+.handwriting-cell{position:relative;width:150px;}
+.handwriting-cell canvas{display:block;width:150px;height:150px;border:1px solid #e4e2d9;border-radius:6px;}
+.handwriting-cell .erase-char{right:-7px;top:-7px;}
+.task-solution{font:15px 'Noto Sans JP';color:#53664f;background:#f1f1e9;border-radius:8px;padding:9px 12px;margin-top:8px;display:none;}
+.task-solution.visible{display:inline-block;}
+.grammar-write .character-canvases{justify-content:flex-start;}
+.grammar-write .write-heading{border:0;padding:0;margin-bottom:8px;}
+.grammar-example{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.grammar-example .audio-btn{flex-shrink:0;}
+@media(max-width:760px){.handwriting-task{grid-template-columns:1fr;}.handwriting-cell{width:100%;}.handwriting-cell canvas{width:min(100%,190px);height:auto;aspect-ratio:1;}.word-main-row{flex-wrap:wrap;}.grammar-example{align-items:flex-start;}}
+
+/* Единая система рукописной практики: постоянный центральный крест без диагоналей */
+.character-box canvas,.single-canvas,.handwriting-canvas,.handwriting-cell canvas{background-color:#fffefa;background-image:linear-gradient(to right,transparent calc(50% - .5px),rgba(150,155,145,.42) 50%,transparent calc(50% + .5px)),linear-gradient(to bottom,transparent calc(50% - .5px),rgba(150,155,145,.42) 50%,transparent calc(50% + .5px));touch-action:none;}
+.word-main-row{display:flex;align-items:center;justify-content:center;gap:14px;}
+.audio-btn{border:1px solid #e3e1d8;background:#f8f7f1;color:#586b53;border-radius:20px;padding:8px 12px;font-size:11px;white-space:nowrap;}
+.audio-btn:hover{background:#edf1e9;border-color:#aab8a2;}
+.kana-canvas-wrap{display:grid;justify-items:center;gap:9px;}
+.single-canvas{border:1px solid #e4e2d9;border-radius:6px;}
+.handwriting-task{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:16px;align-items:center;padding:15px 0;border-bottom:1px solid var(--line);}
+.handwriting-task:last-child{border-bottom:0;}
+.handwriting-task p{margin:0 0 7px;font-size:13px;line-height:1.7;}
+.handwriting-task .task-hint{font-size:11px;color:#929388;}
+.handwriting-cell{position:relative;width:150px;}
+.handwriting-cell canvas{display:block;width:150px;height:150px;border:1px solid #e4e2d9;border-radius:6px;}
+.handwriting-cell .erase-char{right:-7px;top:-7px;}
+.task-solution{font:15px 'Noto Sans JP';color:#53664f;background:#f1f1e9;border-radius:8px;padding:9px 12px;margin-top:8px;display:none;}
+.task-solution.visible{display:inline-block;}
+.grammar-write .character-canvases{justify-content:flex-start;}
+.grammar-write .write-heading{border:0;padding:0;margin-bottom:8px;}
+.grammar-example{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.grammar-example .audio-btn{flex-shrink:0;}
+@media(max-width:760px){.handwriting-task{grid-template-columns:1fr;}.handwriting-cell{width:100%;}.handwriting-cell canvas{width:min(100%,190px);height:auto;aspect-ratio:1;}.word-main-row{flex-wrap:wrap;}.grammar-example{align-items:flex-start;}}
+.exercise-writing{min-width:0;}
+.exercise-character-canvases{justify-content:flex-start;gap:8px;max-width:100%;}
+.exercise-character-canvases .character-box,.exercise-character-canvases canvas{width:72px;}
+.exercise-character-canvases canvas{height:72px;}
+.exercise-character-canvases small{font-size:9px;}
+@media(max-width:760px){.exercise-character-canvases .character-box,.exercise-character-canvases canvas{width:58px;}.exercise-character-canvases canvas{height:58px;}}
+
+/* Дополнительная практика азбук и обратная связь по рукописному вводу */
+.kana-training-panel{order:-1;margin:18px 0 20px;}
+#page-kana{display:none;}
+#page-kana.active{display:flex;flex-direction:column;}
+#page-kana .page-intro{order:0;}
+#page-kana .tabs{order:1;margin-top:0;}
+#page-kana .info-strip{order:2;}
+#page-kana .kana-training-panel{order:3;}
+#page-kana .kana-grid{order:4;margin-top:0;}
+.kana-training-panel{min-height:190px;}
+.guide-cell{position:relative;width:150px;height:150px;border:1px solid #e4e2d9;border-radius:7px;overflow:visible;background:#fffefa;}
+.guide-glyph{position:absolute;inset:0;display:grid;place-items:center;font:104px/1 'Noto Sans JP',serif;color:rgba(95,105,91,.25);pointer-events:none;z-index:1;}
+.guide-arrow{position:absolute;z-index:3;font-size:12px;font-weight:700;color:rgba(90,105,86,.65);pointer-events:none;}
+.arrow-one{top:12px;left:12px;}.arrow-two{bottom:12px;right:12px;}
+.guide-cell .single-canvas{position:absolute;inset:0;width:150px;height:150px;z-index:2;background-color:transparent;}
+.guide-cell.guide-hidden .guide-glyph,.guide-cell.guide-hidden .guide-arrow{display:none;}
+.guide-toggle{margin-top:12px;}
+.character-box{position:relative;}
+.character-box canvas.hand-good,.handwriting-cell canvas.hand-good,.single-canvas.hand-good{outline:2px solid #62a36a;outline-offset:-2px;}
+.character-box canvas.hand-bad,.handwriting-cell canvas.hand-bad,.single-canvas.hand-bad{outline:2px solid #d56a61;outline-offset:-2px;}
+.word-empty{display:none;text-align:center;padding:56px 18px;}
+.word-empty h2{font-size:23px;margin:0 0 10px;}
+.word-empty p{color:var(--muted);font-size:13px;margin:0 0 18px;}
+.word-card.show-empty .word-empty{display:block;}
+.word-card.show-empty>*:not(.word-empty){display:none!important;}
+/* Compact exercise rows: prompt at left, writing cells in one horizontal strip */
+.handwriting-task{grid-template-columns:minmax(210px,.7fr) minmax(0,1.3fr);gap:14px;padding:12px 0;align-items:center;}
+.exercise-writing{display:flex;align-items:center;gap:12px;overflow-x:auto;}
+.exercise-character-canvases{flex-wrap:nowrap;overflow-x:auto;}
+.exercise-character-canvases .character-box,.exercise-character-canvases canvas{width:48px;flex:0 0 48px;}
+.exercise-character-canvases canvas{height:48px;}
+.exercise-character-canvases .erase-char{width:15px;height:15px;font-size:10px;right:-4px;top:-4px;}
+.exercise-character-canvases small{font-size:8px;}
+.exercise-selfcheck{font-size:12px;font-weight:600;color:#5d6e57;background:#f0f1e9;border-radius:8px;padding:11px 13px;margin-bottom:16px;}
+.grammar-write-line{padding:10px 0 15px;border-bottom:1px solid var(--line);}
+.grammar-write-line:last-child{border-bottom:0;}
+.grammar-write-line .write-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.grammar-write-line .character-canvases{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:7px;padding:4px 2px 9px;}
+.grammar-write-line .character-box,.grammar-write-line canvas{width:54px;flex:0 0 54px;}
+.grammar-write-line canvas{height:54px;}
+.grammar-write-line small{font-size:8px;}
+.quiz-option.wrong{border-color:#d45e56;background:#f9e9e7;color:#a33f38;}
+.quiz-option.correct{border-color:var(--line);background:#fbfaf6;}
+.reading-actions{justify-content:space-between;flex-wrap:wrap;}
+.reading-actions button{flex:1;}
+.typing-check{display:none!important;}
+@media(max-width:760px){.kana-training-panel{flex-direction:column;align-items:stretch;}.kana-write{justify-content:flex-start;}.handwriting-task{grid-template-columns:1fr;}.exercise-writing{align-items:flex-start;}.grammar-write-line .character-box,.grammar-write-line canvas{width:46px;flex-basis:46px;}.grammar-write-line canvas{height:46px;}}
+
+/* Кана организована по таблицам годзюон, с сохранёнными пустыми позициями. */
+.kana-groups{display:grid;grid-template-columns:minmax(0,1fr);gap:22px;margin:22px 0 34px}
+.kana-table-section{background:#fffefa;border:1px solid var(--line);border-radius:14px;padding:18px;max-width:760px}
+.kana-table-section h3{font-size:13px;margin:0 0 13px;color:#666b60}
+.kana-main-grid,.kana-voiced-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px}
+.kana-combo-grid{display:grid;gap:7px}
+.kana-combo-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;max-width:520px}
+.kana-combo-row.combo-gap{margin-top:20px}
+.kana-small-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;max-width:620px}
+.kana-cell{min-height:62px;border-radius:7px;padding:7px}
+.kana-char{font-size:25px}
+.kana-blank{visibility:hidden;pointer-events:none;border-color:transparent;background:transparent}
+.source-note{font-size:11px;color:var(--muted);margin:0 0 24px}
+.source-note a{color:var(--green-dark);text-decoration:underline;text-underline-offset:3px}
+.word-layout{grid-template-columns:190px 42px minmax(0,1fr) 42px;align-items:stretch}
+.word-list-panel{background:#fffefa;border:1px solid var(--line);border-radius:14px;padding:13px;max-height:680px;overflow:auto}
+.word-list-title{font-size:9px;letter-spacing:.13em;color:#99998e;font-weight:700;margin:3px 4px 10px}
+.word-list{display:grid;gap:4px}
+.word-list-item{display:grid;grid-template-columns:1fr auto;gap:2px 6px;text-align:left;border:1px solid transparent;background:transparent;border-radius:8px;padding:8px;color:var(--ink)}
+.word-list-item:hover,.word-list-item.active{background:#f0f2eb;border-color:#dfe5d9}
+.word-list-kana{font:15px 'Noto Sans JP';grid-column:1}
+.word-list-ru{font-size:9px;color:var(--muted);grid-column:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:135px}
+.word-list-state{width:7px;height:7px;border-radius:50%;background:#e8e5dc;grid-column:2;grid-row:1/3;align-self:center}
+.word-list-state.good{background:#6f9c70}.word-list-state.bad{background:#cc655c}
+.character-box,.character-box canvas,.grammar-write-line .character-box,.grammar-write-line canvas,.exercise-character-canvases .character-box,.exercise-character-canvases canvas{width:105px;flex:0 0 105px}
+.character-box canvas,.grammar-write-line canvas,.exercise-character-canvases canvas{height:105px}
+.grammar-write-line .character-canvases,.exercise-character-canvases{flex-wrap:wrap;overflow:visible;gap:10px;justify-content:flex-start}
+.handwriting-task{grid-template-columns:minmax(0,1fr);gap:8px;align-items:start;padding:12px 0}
+.exercise-writing{display:flex;align-items:flex-start;gap:10px;flex-wrap:wrap}
+.exercise-character-canvases{padding:8px 0}
+@media(max-width:980px){.word-layout{grid-template-columns:1fr 40px minmax(0,1fr) 40px}.word-list-panel{grid-column:1/-1;max-height:190px}.word-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:640px){.kana-main-grid,.kana-voiced-grid{gap:4px}.kana-cell{min-height:52px;padding:4px}.kana-char{font-size:21px}.word-list{grid-template-columns:repeat(2,minmax(0,1fr))}.word-layout{grid-template-columns:32px minmax(0,1fr) 32px}.word-list-panel{grid-column:1/-1}.character-box,.character-box canvas,.grammar-write-line .character-box,.grammar-write-line canvas,.exercise-character-canvases .character-box,.exercise-character-canvases canvas{width:78px;flex-basis:78px}.character-box canvas,.grammar-write-line canvas,.exercise-character-canvases canvas{height:78px}}
+
+.guide-source-link{position:absolute;z-index:4;left:50%;bottom:-27px;transform:translateX(-50%);white-space:nowrap;font-size:9px;color:var(--green-dark);text-decoration:underline;text-underline-offset:2px}
+
+/* Kana page layout: selector and handwriting practice sit above the kana tables. */
+#page-kana .page-intro{order:0;margin-bottom:16px}
+#page-kana .kana-page-heading h1{font-size:clamp(34px,4vw,48px);margin:8px 0}
+#page-kana .tabs{order:1;margin:8px 0 18px}
+#page-kana .kana-training-panel{order:2;margin:0 0 22px;align-items:center}
+#page-kana .info-strip{order:3;margin-bottom:18px}
+#page-kana #kanaGrid{order:4}
+#page-kana .source-note{order:5}
+.guide-cell{position:relative;isolation:isolate;background:#fffefa}
+.kana-guide-svg{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.guide-cell .single-canvas{z-index:2;background-color:transparent}
+.guide-cell.guide-hidden .kana-guide-svg{display:none}
+.guide-cell.guide-hidden:after{content:'';position:absolute;inset:0;pointer-events:none;z-index:1}
