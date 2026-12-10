@@ -30,6 +30,7 @@
     kanaTab: 'write',
     kanaRevealed: false,
     kanaGuide: null,
+    kanaCharBlur: false,
     kanaQuiz: null,
     kanaQuizInput: '',
     kanjiIndex: 0,
@@ -37,6 +38,7 @@
     kanjiTab: 'write',
     kanjiRevealed: false,
     kanjiGuide: null,
+    kanjiCharBlur: false,
     kanjiQuiz: null,
     grammarIndex: 0,
     practiceSet: 'A',
@@ -44,7 +46,10 @@
     practiceInput: '',
     practiceState: null,
     practiceRu: false,
+    practiceRuBlur: false,
     practiceHand: false,
+    practiceHandFor: null,
+    hwSlide: 0,
     buildPicked: [],
     buildOrder: null,
     buildFor: null,
@@ -206,6 +211,9 @@
     mountPage(page);
     Handwriting.bindAll(APP);
     Handwriting.setGuide(APP, ui.hwGuide);
+    layoutHwSliders();
+    mountHwSliderGestures();
+    mountRails();
     syncChrome();
   }
 
@@ -485,6 +493,7 @@
     ui.wordInput = '';
     ui.wordKata = false;
     ui.wordForceKanji = false;
+    ui.hwSlide = 0;
   }
 
   function wordRailHTML() {
@@ -552,7 +561,7 @@
   }
 
   function hwCells(str, size) {
-    const chars = [...String(str)].filter(c => /[\u3041-\u3096\u30a1-\u30f6\u30fc\u4e00-\u9fff]/.test(c));
+    const chars = hwChars(str);
     return `<div class="hw-grid">${chars.map(c => hwCellHTML(c, size)).join('')}</div>`;
   }
 
@@ -581,9 +590,12 @@
     }
 
     if (ui.wordMode === 'write') {
+      const guideText = writeGuideText(word);
+      const slider = isNarrow() && hwChars(guideText).length > 1;
       return `
         <div class="word-focus">
           <div class="word-ru" style="margin-top:0">${esc(word.ru)}</div>
+          <div class="word-romaji" style="margin-top:6px">${esc(word.romaji)}</div>
           <div class="word-note">${esc(word.note || '')}</div>
         </div>
         <div class="word-tools">
@@ -597,7 +609,7 @@
               <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
             </div>
           </div>
-          <div id="hwGrid">${hwCells(writeGuideText(word), responsiveSize(148, 132))}</div>
+          <div id="hwGrid">${slider ? hwSliderHTML(guideText, sliderCellSize()) : hwCells(guideText, responsiveSize(148, 132))}</div>
           <div class="typing-actions">
             <button class="btn btn-dark" data-action="hw-check">Проверить написание</button>
           </div>
@@ -704,6 +716,8 @@
 
   function mountWords() {
     Handwriting.bindAll($('#wordCardWrap') || APP);
+    layoutHwSliders();
+    mountHwSliderGestures();
     const input = $('#wordInput');
     if (input) {
       input.addEventListener('input', () => {
@@ -727,6 +741,8 @@
     const side = $('#wordSide');
     if (side) side.innerHTML = wordSideHTML(currentWord());
     Handwriting.bindAll($('#wordCardWrap') || APP);
+    layoutHwSliders();
+    mountHwSliderGestures();
     const input = $('#wordInput');
     if (input) {
       input.addEventListener('input', () => {
@@ -851,14 +867,15 @@
     ui.kanaQuiz = null;
     ui.kanaRevealed = false;
     ui.kanaGuide = null;
+    ui.kanaCharBlur = false;
     redraw();
   }
 
   function kanaRailHTML(selected) {
-    return kanaList().map(([char, romaji]) => {
+    return kanaAll().map(([char, romaji]) => {
       const rec = kanaRec(ui.kanaMode, char);
-      const cls = (selected === char ? ' active' : '') + (rec && rec.learned ? ' known' : '');
-      return `<button class="word-dot kana-dot${cls}" data-action="kana-select" data-char="${esc(char)}" aria-label="${esc(char)} — ${esc(romaji)}">${char}</button>`;
+      const cls = (selected === char ? ' active' : '') + (rec && rec.learned ? ' known' : '') + (char.length > 1 ? ' wide' : '');
+      return `<button class="word-dot kana-dot${cls}" data-action="kana-select" data-char="${esc(char)}" aria-label="${esc(char)} — ${esc(romaji)}" title="${esc(char)} — ${esc(romaji)}">${char}</button>`;
     }).join('');
   }
 
@@ -903,10 +920,11 @@
     const guideVisible = hint.opacity > 0;
     return `
       <div class="study-focus">
-        <div class="study-char">${esc(selected)}</div>
+        <div class="study-char${ui.kanaCharBlur ? ' blurred' : ''}" data-action="kana-char-blur" role="button" tabindex="0" title="${ui.kanaCharBlur ? 'Показать знак' : 'Скрыть знак'}">${esc(selected)}</div>
         <div class="study-romaji">${esc(reading)}</div>
         <div class="word-tools">
           <button class="btn btn-outline audio-round" data-speak="${esc(selected)}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
+          <button class="btn btn-light btn-sm" data-action="kana-char-blur">${ui.kanaCharBlur ? 'Показать знак' : 'Скрыть знак'}</button>
         </div>
       </div>
       <div class="hw-wrap">
@@ -921,7 +939,7 @@
             <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
           </div>
         </div>
-        <div id="hwGrid" class="study-grid" data-study="kana">${hwCellHTML(selected, responsiveSize(300, 250), {
+        <div id="hwGrid" class="study-grid" data-study="kana">${hwCellHTML(selected, studyCellSize(), {
           study: 'kana', mode: ui.kanaMode, opacity: hint.opacity, noArrows: hint.noArrows
         })}</div>
         <div class="typing-actions">
@@ -1114,7 +1132,8 @@
       const before = kanaRec(ui.kanaMode, ui.kanaSelected);
       const wasLearned = !!(before && before.learned);
       const rec = Store.kanaWrite(ui.kanaMode, ui.kanaSelected, true);
-      ui.kanaGuide = null;
+      // Если образец скрыт вручную — оставляем скрытым и после проверки,
+      // пока пользователь сам не включит его обратно.
       Sound.correct();
       if (!wasLearned && rec.learned) {
         confetti();
@@ -1144,7 +1163,7 @@
       const before = Store.state.kanji[k.char];
       const wasLearned = !!(before && before.learned);
       const rec = Store.kanjiWrite(k.char, true);
-      ui.kanjiGuide = null;
+      // Скрытый вручную образец не возвращаем после проверки.
       Sound.correct();
       if (!wasLearned && rec.learned) {
         confetti();
@@ -1254,11 +1273,138 @@
     return window.innerWidth <= 520 ? small : large;
   }
 
+  function isNarrow() {
+    return window.innerWidth <= 640;
+  }
+
+  function studyCellSize() {
+    return Math.max(190, Math.min(300, window.innerWidth - 56));
+  }
+
+  function sliderCellSize() {
+    return Math.max(148, Math.min(238, Math.round(window.innerWidth * 0.58)));
+  }
+
+  function hwChars(str) {
+    return [...String(str)].filter(c => /[\u3041-\u3096\u30a1-\u30f6\u30fc\u4e00-\u9fff]/.test(c));
+  }
+
+  function hwCaptionHTML(str, active) {
+    const re = /[\u3041-\u3096\u30a1-\u30f6\u30fc\u4e00-\u9fff]/;
+    let k = -1;
+    return [...String(str)].map(ch => {
+      const drawable = re.test(ch);
+      if (drawable) k++;
+      const cls = [drawable && k === active ? 'current' : '', drawable ? '' : 'punct'].filter(Boolean).join(' ');
+      return `<span class="${cls}"${drawable ? ` data-k="${k}"` : ''}>${esc(ch)}</span>`;
+    }).join('');
+  }
+
+  function hwSliderHTML(str, size, opts) {
+    const chars = hwChars(str);
+    const active = Math.max(0, Math.min(chars.length - 1, ui.hwSlide || 0));
+    ui.hwSlide = active;
+    return `<div class="hw-slider" data-hw-slider data-active="${active}">
+      <button class="hw-slider-nav prev" data-action="hw-slide" data-dir="-1" aria-label="Предыдущий знак"${active === 0 ? ' disabled' : ''}>‹</button>
+      <div class="hw-slider-viewport">
+        <div class="hw-slider-track">
+          ${chars.map((c, i) => `<div class="hw-slide${i === active ? ' active' : ''}">${hwCellHTML(c, size, opts)}</div>`).join('')}
+        </div>
+      </div>
+      <button class="hw-slider-nav next" data-action="hw-slide" data-dir="1" aria-label="Следующий знак"${active === chars.length - 1 ? ' disabled' : ''}>›</button>
+      <div class="hw-slide-caption">${hwCaptionHTML(str, active)}</div>
+    </div>`;
+  }
+
+  function layoutHwSliders() {
+    $$('[data-hw-slider]').forEach(slider => {
+      const viewport = $('.hw-slider-viewport', slider);
+      const track = $('.hw-slider-track', slider);
+      if (!viewport || !track) return;
+      const slides = $$('.hw-slide', track);
+      if (!slides.length) return;
+      let index = Number(slider.dataset.active || 0);
+      index = Math.max(0, Math.min(slides.length - 1, index));
+      slider.dataset.active = String(index);
+      const slide = slides[index];
+      const target = slide.offsetLeft + slide.offsetWidth / 2 - viewport.clientWidth / 2;
+      track.style.transform = `translate3d(${(-target).toFixed(1)}px, 0, 0)`;
+      slides.forEach((s, i) => s.classList.toggle('active', i === index));
+      const prev = $('.hw-slider-nav.prev', slider);
+      const next = $('.hw-slider-nav.next', slider);
+      if (prev) prev.disabled = index === 0;
+      if (next) next.disabled = index === slides.length - 1;
+      $$('.hw-slide-caption [data-k]', slider).forEach(span => {
+        span.classList.toggle('current', Number(span.dataset.k) === index);
+      });
+    });
+  }
+
+  function moveHwSlide(delta) {
+    const slider = $('[data-hw-slider]');
+    if (!slider) return;
+    const count = $$('.hw-slide', slider).length;
+    const index = Math.max(0, Math.min(count - 1, Number(slider.dataset.active || 0) + delta));
+    if (index === Number(slider.dataset.active || 0)) return;
+    slider.dataset.active = String(index);
+    ui.hwSlide = index;
+    layoutHwSliders();
+    Sound.click();
+  }
+
+  function mountHwSliderGestures() {
+    $$('[data-hw-slider]').forEach(slider => {
+      if (slider.dataset.gestures === '1') return;
+      slider.dataset.gestures = '1';
+      const viewport = $('.hw-slider-viewport', slider);
+      if (!viewport) return;
+      let start = null;
+      viewport.addEventListener('pointerdown', e => {
+        if (e.target.closest('.hw-slide.active canvas, .hw-slider-nav')) { start = null; return; }
+        start = { x: e.clientX, y: e.clientY };
+      });
+      viewport.addEventListener('pointerup', e => {
+        if (!start) return;
+        const dx = e.clientX - start.x;
+        const dy = e.clientY - start.y;
+        start = null;
+        if (Math.abs(dx) > 30 && Math.abs(dx) > Math.abs(dy) * 1.35) moveHwSlide(dx < 0 ? 1 : -1);
+      });
+      viewport.addEventListener('pointercancel', () => { start = null; });
+    });
+  }
+
+  function mountRails() {
+    $$('.word-rail').forEach(rail => {
+      if (rail.dataset.railReady !== '1') {
+        rail.dataset.railReady = '1';
+        rail.addEventListener('wheel', e => {
+          if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) {
+            e.preventDefault();
+            rail.scrollLeft += e.deltaY;
+          }
+        }, { passive: false });
+      }
+    });
+    requestAnimationFrame(() => {
+      $$('.word-rail').forEach(rail => {
+        const active = $('.word-dot.active', rail);
+        if (!active) return;
+        const target = active.offsetLeft - (rail.clientWidth - active.offsetWidth) / 2;
+        rail.scrollLeft = Math.max(0, target);
+      });
+    });
+  }
+
   function blankHwCell(size) {
     return `<div class="hw-cell" data-char="" data-size="${size}">
       <div class="hw-guide" style="opacity:0"></div>
       <canvas class="hw-draw"></canvas>
     </div>`;
+  }
+
+  function exCanHand(ex) {
+    return !!ex && ex.type === 'fill' && Array.isArray(ex.answers) && ex.answers.every(a => a.length <= 4);
   }
 
   function exerciseCardHTML() {
@@ -1267,7 +1413,11 @@
     const done = Store.isDone('exercises', ex.id);
     const st = ui.practiceState;
     if (ex.type === 'build') buildOrderFor(ex);
-    const canHand = ex.type === 'fill' && Array.isArray(ex.answers) && ex.answers.every(a => a.length <= 4);
+    const canHand = exCanHand(ex);
+    if (canHand && ui.practiceHandFor !== ex.id) {
+      ui.practiceHand = true;
+      ui.practiceHandFor = ex.id;
+    }
 
     let body = '';
     if (ex.type === 'choice') {
@@ -1289,6 +1439,7 @@
           </div>
         </div>`;
     } else if (ex.type === 'write') {
+      const slider = isNarrow() && hwChars(ex.kana).length > 1;
       body = `
         <div class="hw-wrap">
           <div class="hw-toolbar">
@@ -1299,7 +1450,7 @@
               <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
             </div>
           </div>
-          <div id="hwGrid" class="sentence-grid">${hwCells(ex.kana, responsiveSize(108, 92))}</div>
+          <div id="hwGrid" class="sentence-grid">${slider ? hwSliderHTML(ex.kana, sliderCellSize()) : hwCells(ex.kana, responsiveSize(108, 92))}</div>
           <div class="hw-note">● — начало штриха, ▲ — направление. Сначала обведи по стрелкам, потом попробуй без образца.</div>
         </div>`;
     } else {
@@ -1326,7 +1477,13 @@
     }
 
     const feedback = st ? `<div class="feedback ${st.type}" style="margin-top:16px">${st.html}</div>` : '<div class="feedback" id="exFeedback" style="margin-top:16px"></div>';
-    const translation = ex.ru ? `<div class="ex-translation" id="exTranslation" ${ui.practiceRu ? '' : 'hidden'}><span class="eyebrow">ПЕРЕВОД</span> ${esc(ex.ru)}</div>` : '';
+    const translation = ex.ru ? `<div class="ex-translation" id="exTranslation" ${ui.practiceRu ? '' : 'hidden'}>
+      <span class="ex-translation-head">
+        <span class="eyebrow">ПЕРЕВОД</span>
+        <button class="blur-toggle" data-action="ex-ru-blur" aria-pressed="${ui.practiceRuBlur}" title="Размыть перевод">${ui.practiceRuBlur ? 'Показать' : 'Размыть'}</button>
+      </span>
+      <span class="ex-translation-text${ui.practiceRuBlur ? ' blurred' : ''}">${esc(ex.ru)}</span>
+    </div>` : '';
 
     return `
       <article class="ex-card glass" id="practiceCard">
@@ -1360,6 +1517,8 @@
       wrap.innerHTML = exerciseCardHTML();
       Handwriting.bindAll(wrap);
       Handwriting.setGuide(wrap, ui.hwGuide);
+      layoutHwSliders();
+      mountHwSliderGestures();
       const input = $('#exInput');
       if (input) {
         input.addEventListener('input', () => { ui.practiceInput = input.value; input.classList.remove('good', 'bad'); });
@@ -1541,7 +1700,10 @@
     ui.practiceState = null;
     ui.practiceInput = '';
     ui.practiceHand = false;
+    ui.practiceHandFor = null;
     ui.practiceRu = false;
+    ui.practiceRuBlur = false;
+    ui.hwSlide = 0;
     ui.buildFor = null;
     ui.buildPicked = [];
     redraw();
@@ -1738,6 +1900,7 @@
     ui.kanjiQuiz = null;
     ui.kanjiRevealed = false;
     ui.kanjiGuide = null;
+    ui.kanjiCharBlur = false;
     redraw();
   }
 
@@ -1789,7 +1952,7 @@
     const guideVisible = hint.opacity > 0;
     return `
       <div class="study-focus">
-        <div class="study-char kanji">${k.char}</div>
+        <div class="study-char kanji${ui.kanjiCharBlur ? ' blurred' : ''}" data-action="kanji-char-blur" role="button" tabindex="0" title="${ui.kanjiCharBlur ? 'Показать кандзи' : 'Скрыть кандзи'}">${k.char}</div>
         <div class="study-readings">
           <span class="k-reading"><b>音</b>${esc(k.on || '—')}</span>
           <span class="k-reading"><b>訓</b>${esc(k.kun || '—')}</span>
@@ -1797,6 +1960,7 @@
         <div class="word-ru">${esc(k.ru)}</div>
         <div class="word-tools">
           <button class="btn btn-outline audio-round" data-speak="${esc(k.char)}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
+          <button class="btn btn-light btn-sm" data-action="kanji-char-blur">${ui.kanjiCharBlur ? 'Показать кандзи' : 'Скрыть кандзи'}</button>
         </div>
       </div>
       <div class="hw-wrap">
@@ -1811,7 +1975,7 @@
             <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
           </div>
         </div>
-        <div id="hwGrid" class="study-grid" data-study="kanji">${hwCellHTML(k.char, responsiveSize(300, 250), {
+        <div id="hwGrid" class="study-grid" data-study="kanji">${hwCellHTML(k.char, studyCellSize(), {
           study: 'kanji', opacity: hint.opacity, noArrows: hint.noArrows
         })}</div>
         <div class="typing-actions">
@@ -2792,7 +2956,10 @@
         ui.practiceState = null;
         ui.practiceInput = '';
         ui.practiceHand = false;
+        ui.practiceHandFor = null;
         ui.practiceRu = false;
+        ui.practiceRuBlur = false;
+        ui.hwSlide = 0;
         ui.buildFor = null;
         ui.buildPicked = [];
         redraw();
@@ -2915,6 +3082,74 @@
         break;
 
       // кандзи
+      case 'kanji-select': {
+        let list = kanjiList();
+        let i = list.findIndex(x => x.char === ds.char);
+        if (i < 0) {
+          ui.kanjiGroup = 'all';
+          list = kanjiList();
+          i = list.findIndex(x => x.char === ds.char);
+        }
+        ui.kanjiIndex = Math.max(0, i);
+        ui.kanjiTab = 'write';
+        ui.kanjiQuiz = null;
+        ui.kanjiRevealed = false;
+        ui.kanjiGuide = null;
+        redraw();
+        if (ds.scroll) {
+          const card = $('#kanjiCard');
+          if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        break;
+      }
+      case 'kanji-prev':
+        stepKanji(-1);
+        break;
+      case 'kanji-next':
+        stepKanji(1);
+        break;
+      case 'kanji-tab':
+        ui.kanjiTab = ds.tab;
+        ui.kanjiQuiz = null;
+        ui.kanjiRevealed = false;
+        ui.kanjiGuide = null;
+        redraw();
+        break;
+      case 'kanji-group':
+        ui.kanjiGroup = ds.group;
+        ui.kanjiIndex = 0;
+        ui.kanjiQuiz = null;
+        ui.kanjiRevealed = false;
+        ui.kanjiGuide = null;
+        redraw();
+        break;
+      case 'kanji-guide': {
+        const rec = Store.state.kanji[currentKanji().char];
+        const hint = studyHint(rec ? rec.writes || 0 : 0, ui.kanjiGuide);
+        ui.kanjiGuide = hint.opacity > 0 ? false : true;
+        redraw();
+        break;
+      }
+      case 'kanji-reveal':
+        ui.kanjiRevealed = !ui.kanjiRevealed;
+        Sound.flip();
+        redraw();
+        break;
+      case 'kanji-quiz-choice': {
+        const q = ui.kanjiQuiz;
+        if (!q || q.answered) break;
+        const i = Number(ds.i);
+        q.picked = i;
+        q.answered = true;
+        const ok = q.options[i] === q.answer;
+        Store.kanjiQuizMark(q.char, ok);
+        Sound[ok ? 'correct' : 'wrong']();
+        redraw();
+        break;
+      }
+      case 'kanji-quiz-next':
+        newKanjiQuiz();
+        break;
       case 'kanji-open':
         openKanji(ds.char);
         break;
@@ -3074,6 +3309,15 @@
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') {
       if (!$('#sheetBackdrop').hidden) closeSheet();
+    }
+    if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('input, textarea, select, button, a')) {
+      const navEl = e.target.closest('[data-nav]');
+      if (navEl) {
+        e.preventDefault();
+        Sound.click();
+        navigate(navEl.dataset.nav);
+        return;
+      }
     }
     if (ui.page === 'kana' && !e.target.closest('input, textarea, select') && (e.key === 'ArrowLeft' || e.key === 'ArrowRight')) {
       e.preventDefault();
