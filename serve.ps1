@@ -3,7 +3,10 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
-$root = [System.IO.Path]::GetFullPath((Join-Path $PSScriptRoot 'src'))
+$root = [System.IO.Path]::GetFullPath($PSScriptRoot)
+$rootPrefix = $root + [System.IO.Path]::DirectorySeparatorChar
+$gitDir = [System.IO.Path]::GetFullPath((Join-Path $root '.git'))
+$gitPrefix = $gitDir + [System.IO.Path]::DirectorySeparatorChar
 $listener = [System.Net.HttpListener]::new()
 $prefix = "http://localhost:$Port/"
 $listener.Prefixes.Add($prefix)
@@ -39,7 +42,8 @@ try {
       $rel = [Uri]::UnescapeDataString($req.Url.AbsolutePath).TrimStart('/')
       if ([string]::IsNullOrWhiteSpace($rel)) { $rel = 'index.html' }
       $path = [System.IO.Path]::GetFullPath((Join-Path $root $rel))
-      if (-not $path.StartsWith($root, [StringComparison]::OrdinalIgnoreCase)) {
+      if (-not $path.StartsWith($rootPrefix, [StringComparison]::OrdinalIgnoreCase) -or
+          $path.StartsWith($gitPrefix, [StringComparison]::OrdinalIgnoreCase)) {
         $res.StatusCode = 403
         $msg = [Text.Encoding]::UTF8.GetBytes('403 Forbidden')
         $res.OutputStream.Write($msg, 0, $msg.Length)
