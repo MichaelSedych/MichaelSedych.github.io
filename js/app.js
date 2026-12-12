@@ -231,14 +231,51 @@
      Прогресс урока
      ======================================================================== */
   const SECTIONS = [
-    { id: 'words', nav: 'words', title: 'Слова', jp: 'ことば', desc: '25 слов и 4 фразы урока: печатать, писать, слушать.', icon: '言' },
-    { id: 'grammar', nav: 'grammar', title: 'Грамматика', jp: '文法', desc: 'は・です・じゃありません・か・も・の.', icon: '文' },
-    { id: 'practice', nav: 'practice', title: 'Практика', jp: '練習', desc: 'Упражнения A–D и письмо от руки E.', icon: '練' },
-    { id: 'listening', nav: 'listening', title: 'Аудирование', jp: '聴解', desc: '4 задания с аудио CD A-2 — A-5.', icon: '聴' },
-    { id: 'kanji', nav: 'kanji', title: 'Кандзи', jp: '漢字', desc: 'Числа 1–10 и 16 кандзи из 漢字練習帳.', icon: '漢' },
-    { id: 'writing', nav: 'writing', title: 'Письмо-эссе', jp: '作文', desc: 'Не прописи, а рассказ о себе по модели урока.', icon: '作文' },
-    { id: 'test', nav: 'test', title: 'Проверка', jp: 'テスト', desc: '10 вопросов по всему уроку.', icon: '✓' }
+    { id: 'words', nav: 'words', title: 'Слова', desc: '25 слов и 4 фразы урока: печатать, писать, слушать.' },
+    { id: 'grammar', nav: 'grammar', title: 'Грамматика', desc: 'Семь моделей: тема, отрицание, вопрос, тоже, принадлежность, вежливость, возраст.' },
+    { id: 'practice', nav: 'practice', title: 'Практика', desc: 'Упражнения A–D и письмо от руки.' },
+    { id: 'listening', nav: 'listening', title: 'Аудирование', desc: '4 задания с аудио CD A-2 — A-5.' },
+    { id: 'kanji', nav: 'kanji', title: 'Кандзи', desc: 'Числа 1–10 и 16 кандзи урока.' },
+    { id: 'writing', nav: 'writing', title: 'Письмо-эссе', desc: 'Не прописи, а рассказ о себе по модели урока.' },
+    { id: 'test', nav: 'test', title: 'Проверка', desc: '10 вопросов по всему уроку.' }
   ];
+
+  function sectionArt(id) {
+    const art = {
+      words: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="7" y="12" width="34" height="22" rx="7"/><path d="M15 34v8l9-8"/>
+        <rect x="27" y="28" width="30" height="18" rx="6"/><path d="M50 46v7l-7-7"/>
+        <path class="art-ink" d="M15 22h18M19 28h10"/>
+      </svg>`,
+      grammar: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M10 15c7-3 13-2 19 2v32c-6-4-12-5-19-2z"/>
+        <path d="M54 15c-7-3-13-2-19 2v32c6-4 12-5 19-2z"/>
+        <path class="art-ink" d="M17 23h7M17 29h7M40 23h7M40 29h7"/>
+      </svg>`,
+      practice: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M13 12h30v40H13z"/><path class="art-ink" d="M20 20h16M20 27h16M20 34h9"/>
+        <path d="m43 35 9-9 6 6-9 9-8 2z"/><path class="art-ink" d="m43 35 6 6"/>
+      </svg>`,
+      listening: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <path d="M12 34a20 20 0 0 1 40 0"/><rect x="8" y="32" width="10" height="17" rx="5"/>
+        <rect x="46" y="32" width="10" height="17" rx="5"/>
+        <path class="art-ink" d="M26 29v8M32 25v16M38 29v8"/>
+      </svg>`,
+      kanji: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="10" y="10" width="44" height="44" rx="8"/><path class="art-ink" d="M22 20v24M32 18v28M42 22v20M18 30h28M18 39h28"/>
+        <path class="art-fill" d="M46 46c5-1 8-3 9-6-5 0-9 1-12 3z"/>
+      </svg>`,
+      writing: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="9" y="16" width="46" height="35" rx="6"/><path d="m10 19 22 17 22-17"/>
+        <path class="art-ink" d="M19 42h12"/>
+      </svg>`,
+      test: `<svg viewBox="0 0 64 64" aria-hidden="true">
+        <rect x="14" y="9" width="36" height="46" rx="7"/><path d="M25 9V6h14v3"/>
+        <path class="art-ink" d="m21 25 4 4 7-8M21 38l4 4 7-8M36 26h9M36 39h9"/>
+      </svg>`
+    };
+    return art[id] || art.test;
+  }
 
   function sectionStat(id) {
     switch (id) {
@@ -327,9 +364,7 @@
     <section class="screen">
       <div class="home-hero">
         <div class="hero-copy">
-          <div class="eyebrow">N5 · MINNA NO NIHONGO I · УРОК 1</div>
           <h1>Японский<br><span class="dim">по кусочкам.</span></h1>
-          <p class="lead">Пиши слова, слушай речь и повторяй в нужные интервалы. Пять минут в метро — уже прогресс.</p>
           <div class="hero-actions">
             <button class="btn btn-dark" data-nav="${next.nav}">${esc(next.btn)} <span class="arrow">→</span></button>
             <button class="btn btn-light" data-nav="lesson">Урок 1</button>
@@ -348,66 +383,44 @@
         <article class="stat-card accent" data-nav="review" role="link" tabindex="0">
           <div class="stat-label">К повторению</div>
           <div class="stat-value">${due}<small> ${plural(due, 'карточка', 'карточки', 'карточек')}</small></div>
-          <div class="stat-sub">${due ? 'Лучше сегодня, пока свежо' : 'Всё повторено — красиво'}</div>
         </article>
         <article class="stat-card" data-nav="words" role="link" tabindex="0">
           <div class="stat-label">Новые слова</div>
           <div class="stat-value">${newCount}<small> / ${Store.state.settings.dailyNew}</small></div>
-          <div class="stat-sub">дневная норма</div>
         </article>
         <article class="stat-card" data-nav="kana" role="link" tabindex="0">
           <div class="stat-label">Азбука</div>
           <div class="stat-value">${kanaDone}<small> / 92</small></div>
-          <div class="stat-sub">хирагана + катакана</div>
         </article>
         <article class="stat-card" data-nav="progress" role="link" tabindex="0">
           <div class="stat-label">Серия</div>
           <div class="stat-value">${Store.streak()}<small> ${plural(Store.streak(), 'день', 'дня', 'дней')}</small></div>
-          <div class="stat-sub">занимайся понемногу</div>
         </article>
       </div>
 
-      <div class="continue-card">
-        <div>
-          <div class="eyebrow">${esc(next.eyebrow)}</div>
-          <h3>${esc(next.title)}</h3>
-          <p>${esc(next.text)}</p>
-        </div>
-        <button class="btn btn-dark" data-nav="${next.nav}">${esc(next.btn)} <span class="arrow">→</span></button>
-      </div>
-
       <div class="section-title-row">
-        <div><div class="eyebrow">МАРШРУТ</div><h2>Твой путь к N5</h2></div>
-        <span class="hint">урок 1 из 25</span>
+        <h2>Маршрут обучения</h2>
       </div>
       <div class="roadmap">
         <article class="road-card" data-nav="kana" role="link" tabindex="0">
           <div class="road-icon ${kanaDone >= 92 ? 'done' : ''}">あ</div>
-          <div class="road-meta">ЭТАП 0 · ДО УРОКА</div>
           <h3>Хирагана и катакана</h3>
           <p>${kanaDone >= 92 ? 'Обе азбуки освоены. Можно читать всё.' : 'Научись читать и писать 92 базовых знака.'}</p>
           <span class="text-link">К азбуке <span class="arrow">→</span></span>
         </article>
         <article class="road-card" data-nav="lesson" role="link" tabindex="0">
           <div class="road-icon">01</div>
-          <div class="road-meta">ЭТАП 1 · СЕЙЧАС</div>
-          <h3>Урок 1. はじめまして</h3>
-          <p>Слова, грамматика, практика, аудирование, кандзи и письмо — всё в одном месте.</p>
+          <h3>Урок 1</h3>
+          <p>Слова, грамматика, практика, аудирование, кандзи и письмо.</p>
           <span class="text-link">Открыть урок <span class="arrow">→</span></span>
         </article>
         <article class="road-card locked">
           <div class="lock">скоро</div>
           <div class="road-icon">02</div>
-          <div class="road-meta">ЭТАП 2 · ДАЛЬШЕ</div>
-          <h3>Урок 2. Это и то</h3>
-          <p>Указательные слова, の и новые предметы. Откроется после урока 1.</p>
+          <h3>Урок 2</h3>
+          <p>Указательные слова и новые предметы. Откроется после урока 1.</p>
           <span class="text-link dim">Пока закрыто</span>
         </article>
-      </div>
-
-      <div class="quote-card">
-        <span class="jp">少しずつ、毎日。</span>
-        <span>Понемногу, каждый день — это и есть метод.</span>
       </div>
     </section>`;
   }
@@ -422,9 +435,8 @@
     <section class="screen">
       <div class="lesson-hero">
         <div>
-          <div class="eyebrow">МИННА НО НИХОНГО · УРОК 01</div>
-          <h1>はじめまして</h1>
-          <p class="lead">Первое знакомство: представить себя, назвать профессию, спросить имя и возраст.</p>
+          <h1>Первое знакомство</h1>
+          <p class="lead">Представить себя, назвать профессию, спросить имя и возраст.</p>
           <div class="lesson-meter">
             <div class="ring" style="--p:${pct}"><b>${pct}%</b></div>
             <div class="progress-line" style="flex:1">
@@ -456,25 +468,16 @@
           const st = sectionStat(s.id);
           return `
           <a class="section-card ${st.pct === 100 ? 'done' : ''}" href="#${s.nav}" data-nav="${s.nav}">
-            <span class="icon-box">${s.icon}</span>
             <div class="section-main">
               <div class="section-top"><h3>${s.title}</h3><span class="chip ${st.pct === 100 ? 'green' : 'line'}">${st.done}/${st.total}</span></div>
               <p>${s.desc}</p>
               <div class="section-progress progress-line"><span class="track"><i style="width:${st.pct}%"></i></span><span class="pct">${st.pct}%</span></div>
             </div>
+            <span class="section-art">${sectionArt(s.id)}</span>
             <span class="go">→</span>
           </a>`;
         }).join('')}
       </div>
-
-      <div class="quote-card">
-        <span class="jp">初めまして。どうぞよろしく。</span>
-        <span>Приятно познакомиться. Будем друзьями.</span>
-      </div>
-
-      <p class="hint" style="margin-top:18px;color:var(--faint);font-size:11px;line-height:1.6">
-        Материалы урока собраны из: 本冊 (文型・例文・会話・練習), 標準問題集, 漢字練習帳, 聴解タスク25, 作文ワークブック.
-      </p>
     </section>`;
   }
 
@@ -613,7 +616,7 @@
           <div class="typing-actions">
             <button class="btn btn-dark" data-action="hw-check">Проверить написание</button>
           </div>
-          <div class="feedback info" id="wordFeedback">Пиши пальцем или мышкой. ● — начало штриха, ▲ — направление.</div>
+          <div class="feedback" id="wordFeedback"></div>
         </div>`;
     }
 
@@ -642,7 +645,7 @@
           <button class="btn btn-light btn-sm" data-action="word-reveal">Показать ответ</button>
           <button class="btn btn-ghost btn-sm" data-action="word-next">Пропустить</button>
         </div>
-        <div class="feedback" id="wordFeedback">${ui.wordAnswered ? '' : 'Введи слово ромадзи. Enter — проверить.'}</div>
+        <div class="feedback" id="wordFeedback"></div>
       </div>`;
   }
 
@@ -666,19 +669,10 @@
   function renderWords() {
     ui.wordIndex = Math.max(0, Math.min(WORDS.length - 1, ui.wordIndex));
     if (!WORDS.length) return '<section class="screen">Нет слов</section>';
-    const stat = sectionStat('words');
     return `
     <section class="screen">
-      <div class="page-head">
-        <div class="copy">
-          <div class="eyebrow">УРОК 01 · РАЗДЕЛ 1</div>
-          <h1>Слова<span class="dim">.</span></h1>
-          <p class="lead">Печатай, пиши от руки и слушай. Каждое слово возвращается по интервалам.</p>
-        </div>
-        <div class="head-aside">
-          <span class="chip">${stat.done}/${stat.total}</span>
-          <span class="chip green">${stat.pct}%</span>
-        </div>
+      <div class="page-head page-head-compact">
+        <div class="copy"><h1>Слова<span class="dim">.</span></h1></div>
       </div>
       <div class="lesson-tabs">
         <a href="#lesson" data-nav="lesson">Обзор</a>
@@ -697,9 +691,9 @@
           <button data-action="word-mode" data-mode="write" class="${ui.wordMode === 'write' ? 'active' : ''}">Писать</button>
           <button data-action="word-mode" data-mode="card" class="${ui.wordMode === 'card' ? 'active' : ''}">Карточка</button>
         </div>
-        <div class="segmented" role="tablist" aria-label="Показ">
-          <button data-action="word-kata" class="${ui.wordKata ? 'active' : ''}">カタカナ</button>
-          ${currentWord().kanji ? `<button data-action="word-kanji" class="${ui.wordForceKanji ? 'active' : ''}">漢字</button>` : ''}
+        <div class="segmented" role="tablist" aria-label="Показ записи">
+          <button data-action="word-kata" class="${ui.wordKata ? 'active' : ''}">Катакана</button>
+          ${currentWord().kanji ? `<button data-action="word-kanji" class="${ui.wordForceKanji ? 'active' : ''}">Кандзи</button>` : ''}
         </div>
       </div>
 
@@ -709,7 +703,6 @@
 
       <div class="word-layout">
         <div id="wordCardWrap">${wordCardHTML()}</div>
-        <aside class="word-side" id="wordSide">${wordSideHTML(currentWord())}</aside>
       </div>
     </section>`;
   }
@@ -738,8 +731,6 @@
   function refreshWordCard() {
     const wrap = $('#wordCardWrap');
     if (wrap) wrap.innerHTML = wordCardHTML();
-    const side = $('#wordSide');
-    if (side) side.innerHTML = wordSideHTML(currentWord());
     Handwriting.bindAll($('#wordCardWrap') || APP);
     layoutHwSliders();
     mountHwSliderGestures();
@@ -903,18 +894,13 @@
         <div class="progress-line"><div class="track"><i style="width:${pct}%"></i></div><span class="pct">${pct}%</span></div>
         <div class="side-row" style="margin-top:12px"><span>Изучено</span><b>${learnedCount} / 46</b></div>
         <div class="side-row"><span>В работе</span><b>${working}</b></div>
-        <div class="side-row"><span>Статус знака</span><b>${learned ? 'Изучен' : writes ? 'В изучении' : 'Новый'}</b></div>
       </div>
-      <div class="side-card">
-        <h4>ЭТОТ ЗНАК</h4>
-        <div class="side-row"><span>Чтение</span><b>${esc(reading)}</b></div>
+      <div class="side-card kana-sign-card">
+        <h4 class="kana-sign-name">${esc(selected)}</h4>
+        <div class="kana-sign-reading">${esc(reading)}</div>
         <div class="side-row"><span>Правильно написано</span><b>${learned ? '✓ 7 / 7' : `${Math.min(7, writes)} / 7`}</b></div>
         ${learned ? `<div class="side-row"><span>Повторение сегодня</span><b>${review.done} / 3</b></div>` : ''}
         <div class="side-row"><span>Ошибок</span><b>${rec ? (rec.bad || 0) : 0}</b></div>
-      </div>
-      <div class="side-card">
-        <h4>КАК УЧИМСЯ</h4>
-        <p style="font-size:12px;color:var(--muted);line-height:1.6">7 правильных написаний — знак изучен. Для повторения — 3 написания. С каждым разом образец слабее: сначала по стрелкам, потом по памяти.</p>
       </div>`;
   }
 
@@ -936,12 +922,7 @@
         </div>
       </div>
       <div class="hw-wrap">
-        <div class="hw-toolbar">
-          <div>
-            <div class="eyebrow">ОБВЕДИ И ПРОПИШИ</div>
-            <div class="study-headline">${learned ? `Повторение: ${done} / 3` : `Правильно написано: ${done} / 7`}</div>
-            ${studyDots(done, total)}
-          </div>
+        <div class="hw-toolbar hw-toolbar-end">
           <div class="typing-actions" style="margin:0">
             <button class="btn btn-sm btn-ghost" data-action="kana-guide">${guideVisible ? 'Скрыть образец' : 'Показать образец'}</button>
             <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
@@ -953,9 +934,7 @@
         <div class="typing-actions">
           <button class="btn btn-dark" data-action="hw-check">Проверить написание</button>
         </div>
-        <div class="feedback info" id="wordFeedback">${learned
-          ? (review.complete ? 'Повторение на сегодня выполнено — красиво.' : `Напиши знак правильно ещё ${3 - review.done} ${plural(3 - review.done, 'раз', 'раза', 'раз')}.`)
-          : 'Пиши пальцем или мышкой. ● — начало штриха, ▲ — направление. С каждым правильным повтором образец будет слабее.'}</div>
+        <div class="feedback" id="wordFeedback"></div>
       </div>`;
   }
 
@@ -1033,8 +1012,6 @@
     const rows = KANA.rowsFor(mode);
     const voiced = KANA.voicedFor(mode);
     const combos = KANA.combosFor(mode);
-    const learned = Store.kanaLearned(mode);
-    const pct = Math.round(learned / 46 * 100);
     const all = kanaAll();
     if (!all.some(x => x[0] === ui.kanaSelected)) {
       ui.kanaSelected = mode === 'hiragana' ? 'あ' : 'ア';
@@ -1055,29 +1032,24 @@
 
     return `
     <section class="screen">
-      <div class="page-head">
+      <div class="page-head kana-head">
         <div class="copy">
-          <div class="eyebrow">ЭТАП 0 · ПИСЬМЕННОСТЬ</div>
-          <h1>${mode === 'hiragana' ? 'Хирагана' : 'Катакана'}<span class="dim">.</span></h1>
-          <p class="lead">Пиши знаки от руки: 7 правильных написаний — и знак изучен. Для повторения хватит 3.</p>
-        </div>
-        <div class="head-aside">
-          <span class="chip">${learned} / 46</span>
-          <span class="chip ${pct === 100 ? 'green' : 'line'}">${pct}%</span>
+          <h1 class="kana-title">
+            <button class="title-toggle" data-action="kana-mode" data-mode="${mode === 'hiragana' ? 'katakana' : 'hiragana'}" title="Сменить азбуку">${mode === 'hiragana' ? 'Хирагана' : 'Катакана'}<span class="dim">.</span></button>
+          </h1>
+          <div class="segmented kana-mode-top" role="tablist" aria-label="Азбука">
+            <button data-action="kana-mode" data-mode="hiragana" class="${mode === 'hiragana' ? 'active' : ''}">Хирагана</button>
+            <button data-action="kana-mode" data-mode="katakana" class="${mode === 'katakana' ? 'active' : ''}">Катакана</button>
+          </div>
         </div>
       </div>
 
-      <div class="kana-toolbar" style="margin-top:0">
+      <div class="kana-toolbar">
         <div class="segmented" role="tablist" aria-label="Режим азбуки">
           <button data-action="kana-tab" data-tab="write" class="${ui.kanaTab === 'write' ? 'active' : ''}">Писать</button>
           <button data-action="kana-tab" data-tab="card" class="${ui.kanaTab === 'card' ? 'active' : ''}">Карточка</button>
           <button data-action="kana-tab" data-tab="quiz" class="${ui.kanaTab === 'quiz' ? 'active' : ''}">Проверка</button>
         </div>
-        <div class="segmented" role="tablist" aria-label="Азбука">
-          <button data-action="kana-mode" data-mode="hiragana" class="${mode === 'hiragana' ? 'active' : ''}">Хирагана</button>
-          <button data-action="kana-mode" data-mode="katakana" class="${mode === 'katakana' ? 'active' : ''}">Катакана</button>
-        </div>
-        <span class="hint" style="margin-left:auto;color:var(--faint);font-size:11px">${mode === 'hiragana' ? 'あいうえお' : 'アイウエオ'} · 7 правильных написаний</span>
       </div>
 
       <div class="word-rail-wrap">
@@ -1107,16 +1079,14 @@
       </div>
 
       <div class="kana-chart-section">
-        <h3 style="margin-bottom:12px">Озвонение <span class="dim" style="font-size:14px">濁音</span></h3>
+        <h3 style="margin-bottom:12px">Озвонение</h3>
         ${voiced.map(row => `<div class="kana-row"><div class="kana-row-label"></div>${row.map(cell).join('')}</div>`).join('')}
       </div>
 
       <div class="kana-chart-section">
-        <h3 style="margin-bottom:12px">Сочетания <span class="dim" style="font-size:14px">拗音</span></h3>
+        <h3 style="margin-bottom:12px">Сочетания</h3>
         <div class="combo-grid">${combos.map(cell).join('')}</div>
       </div>
-
-      <p class="hint" style="margin-top:22px;color:var(--faint);font-size:11px">● — начало штриха, ▲ — направление. Схемы штрихов: KanjiVG, CC BY-SA 3.0.</p>
     </section>`;
   }
 
@@ -1198,13 +1168,8 @@
     const done = Store.isDone('grammar', g.id);
     return `
     <section class="screen">
-      <div class="page-head">
-        <div class="copy">
-          <div class="eyebrow">УРОК 01 · РАЗДЕЛ 2</div>
-          <h1>Грамматика<span class="dim">.</span></h1>
-          <p class="lead">Семь моделей первого урока. Читай примеры вслух и слушай ритм.</p>
-        </div>
-        <div class="head-aside"><span class="chip">${Store.state.done.grammar.length}/${D.GRAMMAR.length}</span></div>
+      <div class="page-head page-head-compact">
+        <div class="copy"><h1>Грамматика<span class="dim">.</span></h1></div>
       </div>
       <div class="lesson-tabs">
         <a href="#lesson" data-nav="lesson">Обзор</a>
@@ -1218,24 +1183,27 @@
       </div>
 
       <div class="grammar-layout">
-        <nav class="grammar-list glass" aria-label="Модели урока">
-          ${D.GRAMMAR.map((x, i) => `
-            <button data-action="grammar-select" data-i="${i}" class="${i === ui.grammarIndex ? 'active' : ''} ${Store.isDone('grammar', x.id) ? 'done' : ''}">
-              <span class="num">${i + 1}</span><span>${esc(x.title)}</span>
-            </button>`).join('')}
-        </nav>
+        <div class="grammar-side">
+          <div class="grammar-list-label">Правила урока</div>
+          <nav class="grammar-list glass" aria-label="Правила урока">
+            ${D.GRAMMAR.map((x, i) => `
+              <button data-action="grammar-select" data-i="${i}" class="${i === ui.grammarIndex ? 'active' : ''} ${Store.isDone('grammar', x.id) ? 'done' : ''}">
+                <span class="num">${i + 1}</span><span>${esc(x.title)}</span>
+              </button>`).join('')}
+          </nav>
+        </div>
         <article class="grammar-detail glass">
-          <div class="eyebrow">МОДЕЛЬ ${String(ui.grammarIndex + 1).padStart(2, '0')} · ${esc(g.sub)}</div>
+          <div class="eyebrow">ПРАВИЛО ${ui.grammarIndex + 1} ИЗ ${D.GRAMMAR.length} · ${esc(g.sub)}</div>
           <div class="pattern">${esc(g.pattern)}</div>
           <p class="intro">${esc(g.intro)}</p>
           <ul class="grammar-points">${g.points.map(p => `<li>${esc(p)}</li>`).join('')}</ul>
           <div class="example-list">
-            ${g.examples.map((ex, i) => `
+            ${g.examples.filter(ex => ex.jp !== g.pattern).map((ex, i) => `
               <div class="example-row">
                 <button class="play" data-speak="${esc(ex.kana)}" aria-label="Слушать пример ${i + 1}"><svg><use href="#i-play"/></svg></button>
                 <div class="ex-body">
                   <div class="ex-jp">${esc(ex.jp)}</div>
-                  <div class="ex-kana">${esc(ex.kana)}</div>
+                  ${ex.kana !== ex.jp ? `<div class="ex-kana">${esc(ex.kana)}</div>` : ''}
                   <div class="ex-ru">${esc(ex.ru)}</div>
                 </div>
               </div>`).join('')}
@@ -1253,6 +1221,16 @@
      ПРАКТИКА
      ======================================================================== */
   const SET_TITLES = { A: 'Частицы', B: 'Выбор', C: 'Сборка', D: 'Числа', E: 'Письмо' };
+
+  function practiceSourceRu(source) {
+    let out = String(source || '');
+    out = out.replace('本冊', 'Учебник').replace('標準問題集', 'Сборник').replace('作文', 'Эссе');
+    out = out.replace('練習A', 'упражнение A').replace('練習B', 'упражнение B').replace('練習C', 'упражнение C');
+    out = out.replace('例文', 'пример').replace('文型', 'модель').replace('自己紹介', 'о себе');
+    out = out.replace(/упражнение ([ABC]) (\d+)/g, 'упражнение $1$2');
+    out = out.replace(/^Сборник · (\d+)$/, 'Сборник · задание $1');
+    return out;
+  }
 
   function practiceList() {
     return D.EXERCISES.filter(e => e.set === ui.practiceSet);
@@ -1286,11 +1264,13 @@
   }
 
   function studyCellSize() {
+    if (isNarrow()) return Math.max(170, Math.min(210, window.innerWidth - 180));
     return Math.max(190, Math.min(300, window.innerWidth - 56));
   }
 
-  function sliderCellSize() {
-    return Math.max(148, Math.min(230, Math.round(window.innerWidth * 0.55)));
+  function sliderCellSize(big) {
+    if (big) return Math.max(180, Math.min(250, Math.round(window.innerWidth * 0.62)));
+    return Math.max(150, Math.min(200, Math.round(window.innerWidth * 0.52)));
   }
 
   function hwChars(str) {
@@ -1457,8 +1437,7 @@
               <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
             </div>
           </div>
-          <div id="hwGrid" class="sentence-grid${slider ? ' hw-slider-host' : ''}">${slider ? hwSliderHTML(ex.kana, sliderCellSize()) : hwCells(ex.kana, responsiveSize(108, 92))}</div>
-          <div class="hw-note">● — начало штриха, ▲ — направление. Сначала обведи по стрелкам, потом попробуй без образца.</div>
+          <div id="hwGrid" class="sentence-grid${slider ? ' hw-slider-host' : ''}">${slider ? hwSliderHTML(ex.kana, sliderCellSize(true)) : hwCells(ex.kana, responsiveSize(108, 92))}</div>
         </div>`;
     } else {
       const wide = !ex.before && !ex.after;
@@ -1468,52 +1447,34 @@
           <input class="blank-input ${wide ? 'wide' : ''}" id="exInput" value="${esc(ui.practiceInput)}" placeholder="${wide ? 'ответ' : '?'}" autocomplete="off" autocapitalize="off" spellcheck="false">
           ${ex.after ? esc(ex.after) : ''}
         </div>
-        <div class="ex-roman">${wide ? 'Пиши каной или ромадзи — ромадзи превратится в кану.' : (ex.hint ? esc(ex.hint) + ' · ' : '') + 'можно печатать ромадзи.'}</div>
         ${canHand && ui.practiceHand ? `
           <div class="hw-wrap hand-pad">
-            <div class="hw-toolbar">
-              <span class="eyebrow">НАПИШИ ПАРТИЦУ РУКОЙ</span>
+            <div class="hw-toolbar hw-toolbar-end">
               <div class="typing-actions" style="margin:0">
                 <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
                 <button class="btn btn-sm btn-dark" data-action="ex-hand-check">Распознать</button>
               </div>
             </div>
             <div id="hwGrid">${blankHwCell(200)}</div>
-            <div class="hw-note">Пиши одну частицу (или 2–3 знака) по памяти. Если не распознается — впиши текстом.</div>
           </div>` : ''}`;
     }
 
     const feedback = st ? `<div class="feedback ${st.type}" style="margin-top:16px">${st.html}</div>` : '<div class="feedback" id="exFeedback" style="margin-top:16px"></div>';
-    const translation = ex.ru ? `<div class="ex-translation" id="exTranslation" ${ui.practiceRu ? '' : 'hidden'}>
-      <span class="ex-translation-head">
-        <span class="eyebrow">ПЕРЕВОД</span>
-        <button class="blur-toggle" data-action="ex-ru-blur" aria-pressed="${ui.practiceRuBlur}" title="Размыть перевод">${ui.practiceRuBlur ? 'Показать' : 'Размыть'}</button>
-      </span>
-      <span class="ex-translation-text${ui.practiceRuBlur ? ' blurred' : ''}">${esc(ex.ru)}</span>
-    </div>` : '';
 
     return `
       <article class="ex-card glass" id="practiceCard">
         <div class="ex-source">
-          <span class="chip dark">${esc(ex.set)} · ${esc(SET_TITLES[ex.set])}</span>
-          <span class="chip line">${esc(ex.source)}</span>
+          <span class="ex-source-text">${esc(practiceSourceRu(ex.source))}</span>
           ${st && st.type === 'error' ? '<span class="chip red">ошибка</span>' : done ? '<span class="chip green">✓ пройдено</span>' : ''}
         </div>
-        <div class="ex-prompt">${esc(ex.prompt)}</div>
+        ${ex.type === 'write' ? '' : `<div class="ex-prompt">${esc(ex.prompt)}</div>`}
         ${body}
-        ${translation}
         ${feedback}
         <div class="ex-actions">
           <button class="btn btn-ghost btn-sm" data-action="ex-prev">← Назад</button>
           ${ex.type !== 'choice' ? `<button class="btn btn-dark" data-action="ex-check">Проверить</button>` : ''}
           ${ex.type === 'fill' ? `<button class="btn btn-outline" data-action="ex-reveal">Показать ответ</button>` : ''}
-          ${canHand ? `<button class="btn btn-outline" data-action="ex-hand">${ui.practiceHand ? 'Скрыть пропись' : 'Писать рукой'}</button>` : ''}
-          ${ex.ru ? `<button class="btn btn-light" data-action="ex-ru">${ui.practiceRu ? 'Скрыть перевод' : 'Перевод'}</button>` : ''}
           <button class="btn btn-light" data-action="ex-next">${ui.practiceIndex >= practiceList().length - 1 ? 'Сначала сета' : 'Следующее'} <span class="arrow">→</span></button>
-        </div>
-        <div class="ex-footer">
-          <span>Задание ${ui.practiceIndex + 1} из ${practiceList().length}</span>
-          <span>${done ? 'Ответ сохранён' : 'Без спешки — важен каждый раз'}</span>
         </div>
       </article>`;
   }
@@ -1543,16 +1504,10 @@
       const done = all.filter(e => Store.isDone('exercises', e.id)).length;
       return { s, done, total: all.length };
     });
-    const current = setStats.find(x => x.s === ui.practiceSet);
     return `
     <section class="screen">
-      <div class="page-head">
-        <div class="copy">
-          <div class="eyebrow">УРОК 01 · РАЗДЕЛ 3</div>
-          <h1>Практика<span class="dim">.</span></h1>
-          <p class="lead">Упражнения из учебника и рабочей тетради, письмо от руки и перевод по кнопке.</p>
-        </div>
-        <div class="head-aside"><span class="chip">${Store.state.done.exercises.length}/${D.EXERCISES.length}</span></div>
+      <div class="page-head page-head-compact">
+        <div class="copy"><h1>Практика<span class="dim">.</span></h1></div>
       </div>
       <div class="lesson-tabs">
         <a href="#lesson" data-nav="lesson">Обзор</a>
@@ -1568,10 +1523,6 @@
       <div class="practice-head">
         <div class="segmented">
           ${setStats.map(x => `<button data-action="practice-set" data-set="${x.s}" class="${ui.practiceSet === x.s ? 'active' : ''}">${x.s} · ${SET_TITLES[x.s]}</button>`).join('')}
-        </div>
-        <div class="set-progress">
-          <span class="chip">${current.done}/${current.total}</span>
-          <div class="progress-line" style="width:110px"><div class="track"><i style="width:${Math.round(current.done / current.total * 100)}%"></i></div></div>
         </div>
       </div>
 
