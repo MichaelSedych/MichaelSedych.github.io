@@ -17,7 +17,6 @@
     page: 'home',
     wordIndex: 0,
     wordMode: 'type',
-    wordKata: false,
     wordForceKanji: false,
     wordRevealed: false,
     wordHintCount: 0,
@@ -106,7 +105,6 @@
 
   function wordDisplay(word, opts) {
     const o = opts || {};
-    if (o.kata || (o.wordPage && ui.wordKata)) return KANA.toKatakana(word.kana);
     const mode = Store.state.settings.kanji;
     if (mode === 'kana') return word.kana;
     if (mode === 'always' || o.forceKanji) return word.kanji || word.kana;
@@ -493,7 +491,6 @@
     ui.wordGraded = false;
     ui.wordAnswered = false;
     ui.wordInput = '';
-    ui.wordKata = false;
     ui.wordForceKanji = false;
     ui.hwSlide = 0;
   }
@@ -536,7 +533,7 @@
 
   function writeGuideText(word) {
     if (ui.wordForceKanji && word.kanji) return word.kanji;
-    return ui.wordKata ? KANA.toKatakana(word.kana) : word.kana;
+    return word.kana;
   }
 
   function hwGuideHTML(char, size, opts) {
@@ -595,20 +592,16 @@
       const guideText = writeGuideText(word);
       const slider = isNarrow() && hwChars(guideText).length > 1;
       return `
-        <div class="word-focus">
-          <div class="word-ru" style="margin-top:0">${esc(word.ru)}</div>
-          <div class="word-romaji" style="margin-top:6px">${esc(word.romaji)}</div>
-          <div class="word-note">${esc(word.note || '')}</div>
-        </div>
-        <div class="word-tools">
-          <button class="btn btn-outline audio-round" data-speak="${esc(wordTarget(word))}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
+        <div class="word-focus write-focus">
+          <div class="word-big ${/[\u4e00-\u9fff]/.test(guideText) ? 'kanji' : ''}">${esc(guideText)}</div>
+          <div class="word-romaji">${esc(word.romaji)}</div>
+          <div class="word-ru">${esc(word.ru)}</div>
         </div>
         <div class="hw-wrap">
-          <div class="hw-toolbar hw-toolbar-end">
-            <div class="typing-actions" style="margin:0">
-              <button class="btn btn-sm btn-ghost" data-action="hw-guide">${ui.hwGuide ? 'Скрыть образец' : 'Показать образец'}</button>
-              <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
-            </div>
+          <div class="hw-toolbar hw-toolbar-3">
+            <button class="btn btn-sm btn-ghost" data-action="hw-guide">${ui.hwGuide ? 'Скрыть образец' : 'Показать образец'}</button>
+            <button class="btn btn-outline audio-round" data-speak="${esc(wordTarget(word))}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
+            <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
           </div>
           <div id="hwGrid"${slider ? ' class="hw-slider-host"' : ''}>${slider ? hwSliderHTML(guideText, sliderCellSize()) : hwCells(guideText, responsiveSize(148, 132))}</div>
           <div class="typing-actions">
@@ -623,9 +616,9 @@
       <div class="word-focus">
         <div class="word-big" style="font-size:clamp(28px,5vw,40px);letter-spacing:-.02em;font-family:var(--font);color:var(--ink)">${esc(word.ru)}</div>
         <div class="word-note">${esc(word.note || '')}</div>
-        ${ui.wordKata || ui.wordForceKanji ? `<div class="word-note" style="margin-top:12px;font-family:var(--font-jp);font-size:20px;color:var(--ink-2)">
-          ${ui.wordKata ? esc(KANA.toKatakana(word.kana)) : esc(word.kanji || word.kana)}
-          <span style="font-family:var(--font);font-size:10px;color:var(--faint);display:block;margin-top:3px">${ui.wordKata ? 'катакана для чтения' : 'кандзи-запись'}</span>
+        ${ui.wordForceKanji ? `<div class="word-note" style="margin-top:12px;font-family:var(--font-jp);font-size:20px;color:var(--ink-2)">
+          ${esc(word.kanji || word.kana)}
+          <span style="font-family:var(--font);font-size:10px;color:var(--faint);display:block;margin-top:3px">кандзи-запись</span>
         </div>` : ''}
       </div>
       <div class="word-tools">
@@ -688,10 +681,9 @@
           <button data-action="word-mode" data-mode="write" class="${ui.wordMode === 'write' ? 'active' : ''}">Писать</button>
           <button data-action="word-mode" data-mode="card" class="${ui.wordMode === 'card' ? 'active' : ''}">Карточка</button>
         </div>
-        <div class="segmented" role="tablist" aria-label="Показ записи">
-          <button data-action="word-kata" class="${ui.wordKata ? 'active' : ''}">Катакана</button>
-          ${currentWord().kanji ? `<button data-action="word-kanji" class="${ui.wordForceKanji ? 'active' : ''}">Кандзи</button>` : ''}
-        </div>
+        ${currentWord().kanji ? `<div class="segmented" role="tablist" aria-label="Показ записи">
+          <button data-action="word-kanji" class="${ui.wordForceKanji ? 'active' : ''}">Кандзи</button>
+        </div>` : ''}
       </div>
 
       <div class="word-rail-wrap">
@@ -862,8 +854,6 @@
     ui.kanaSelected = next[0];
     ui.kanaQuiz = null;
     ui.kanaRevealed = false;
-    ui.kanaGuide = null;
-    ui.kanaCharBlur = false;
     redraw();
   }
 
@@ -909,27 +899,30 @@
     const total = learned ? 3 : 7;
     const hint = studyHint(writes, ui.kanaGuide);
     const guideVisible = hint.opacity > 0;
+    const drawChars = hwChars(selected);
+    const cells = drawChars.length > 1 ? drawChars : [selected];
+    const cellSize = studyCellSizeFor(cells.length);
     return `
       <div class="study-focus">
         <div class="study-char${ui.kanaCharBlur ? ' blurred' : ''}" data-action="kana-char-blur" role="button" tabindex="0" title="${ui.kanaCharBlur ? 'Показать знак' : 'Скрыть знак'}">${esc(selected)}</div>
         <div class="study-romaji">${esc(reading)}</div>
         <div class="word-tools">
-          <button class="btn btn-outline audio-round" data-speak="${esc(selected)}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
           <button class="btn btn-light btn-sm" data-action="kana-char-blur">${ui.kanaCharBlur ? 'Показать знак' : 'Скрыть знак'}</button>
         </div>
       </div>
       <div class="hw-wrap">
-        <div class="hw-toolbar hw-toolbar-end">
-          <div class="typing-actions" style="margin:0">
-            <button class="btn btn-sm btn-ghost" data-action="kana-guide">${guideVisible ? 'Скрыть образец' : 'Показать образец'}</button>
-            <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
-          </div>
+        <div class="hw-toolbar hw-toolbar-3">
+          <button class="btn btn-sm btn-ghost" data-action="kana-guide">${guideVisible ? 'Скрыть образец' : 'Показать образец'}</button>
+          <button class="btn btn-outline audio-round" data-speak="${esc(selected)}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
+          <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
         </div>
-        <div id="hwGrid" class="study-grid" data-study="kana">${hwCellHTML(selected, studyCellSize(), {
+        <div id="hwGrid" class="study-grid" data-study="kana">${cells.map(c => hwCellHTML(c, cellSize, {
           study: 'kana', mode: ui.kanaMode, opacity: hint.opacity, noArrows: hint.noArrows
-        })}</div>
-        <div class="typing-actions">
-          <button class="btn btn-dark" data-action="hw-check">Проверить написание</button>
+        })).join('')}</div>
+        <div class="kana-write-actions">
+          <button class="btn btn-outline btn-sm kana-arrow" data-action="kana-prev" aria-label="Назад">←</button>
+          <button class="btn btn-dark" data-action="hw-check">Проверить</button>
+          <button class="btn btn-outline btn-sm kana-arrow" data-action="kana-next" aria-label="Следующий знак">→</button>
         </div>
         <div class="feedback" id="wordFeedback"></div>
       </div>`;
@@ -1061,10 +1054,10 @@
               <span class="chip ${status.cls}">${status.label}</span>
             </div>
             ${ui.kanaTab === 'quiz' ? kanaQuizHTML(selected, reading) : ui.kanaTab === 'card' ? kanaCardModeHTML(selected, reading) : kanaWriteHTML(selected, reading, rec)}
-            <div class="word-bottom">
+            ${ui.kanaTab === 'write' ? '' : `<div class="word-bottom">
               <button class="btn btn-outline btn-sm" data-action="kana-prev">← Назад</button>
               <button class="btn btn-dark" data-action="kana-next">${idx === all.length - 1 ? 'В начало' : 'Следующий знак'} <span class="arrow">→</span></button>
-            </div>
+            </div>`}
           </article>
         </div>
         <aside class="word-side">${kanaSideHTML(selected, reading, rec)}</aside>
@@ -1099,11 +1092,12 @@
   }
 
   function checkKanaWriting(root) {
-    const cell = root.querySelector('.hw-cell');
-    if (!cell) return;
-    const res = Handwriting.checkCell(cell);
-    if (res.empty) { toast('Сначала напиши знак'); return; }
-    if (res.accepted) {
+    const cells = [...root.querySelectorAll('.hw-cell')];
+    if (!cells.length) return;
+    const results = cells.map(cell => Handwriting.checkCell(cell));
+    const multi = cells.length > 1;
+    if (results.some(r => r.empty)) { toast(multi ? 'Напиши оба знака' : 'Сначала напиши знак'); return; }
+    if (results.every(r => r.accepted)) {
       const before = kanaRec(ui.kanaMode, ui.kanaSelected);
       const wasLearned = !!(before && before.learned);
       const rec = Store.kanaWrite(ui.kanaMode, ui.kanaSelected, true);
@@ -1123,7 +1117,9 @@
     } else {
       Store.kanaWrite(ui.kanaMode, ui.kanaSelected, false);
       Sound.wrong();
-      feedbackSet('Форма пока отличается. Попробуй ещё раз или открой образец.', 'error');
+      feedbackSet(multi
+        ? 'Один из знаков пока отличается. Проверь форму обоих и попробуй ещё раз.'
+        : 'Форма пока отличается. Попробуй ещё раз или открой образец.', 'error');
     }
   }
 
@@ -1261,8 +1257,20 @@
   }
 
   function studyCellSize() {
-    if (isNarrow()) return Math.max(166, Math.min(178, window.innerWidth - 214));
+    if (isNarrow()) return Math.max(154, Math.min(160, window.innerWidth - 230));
     return Math.max(190, Math.min(300, window.innerWidth - 56));
+  }
+
+  // Для двойных знаков (きゃ и т. п.) — отдельная клетка на каждый символ.
+  function studyCellSizeFor(count) {
+    const base = studyCellSize();
+    if (count <= 1) return base;
+    const gap = isNarrow() ? 8 : 12;
+    const avail = isNarrow()
+      ? Math.max(200, window.innerWidth - 45)
+      : Math.max(320, Math.min(720, window.innerWidth - 56));
+    const fit = Math.floor((avail - gap * (count - 1)) / count);
+    return Math.max(88, Math.min(base, fit));
   }
 
   function sliderCellSize(big) {
@@ -1872,10 +1880,6 @@
   function kanjiSideHTML(k, rec) {
     const learned = Object.keys(Store.state.kanji).filter(c => Store.state.kanji[c].learned).length;
     const pct = Math.round(learned / D.KANJI.length * 100);
-    const writes = rec ? (rec.writes || 0) : 0;
-    const isLearned = !!(rec && rec.learned);
-    const review = isLearned ? Store.kanjiReview(k.char) : { done: 0, total: 3, complete: false };
-    const related = WORDS.filter(w => (w.kanji || '').includes(k.char));
     return `
       <div class="side-card">
         <h4>ПРОГРЕСС КАНДЗИ</h4>
@@ -1883,19 +1887,6 @@
         <div class="side-row" style="margin-top:12px"><span>Изучено</span><b>${learned} / ${D.KANJI.length}</b></div>
         <div class="side-row"><span>Группа</span><b>${k.group === 'numbers' ? 'Числа' : 'Урок'}</b></div>
         <div class="side-row"><span>Черт</span><b>${kanjiStrokeCount(k)}</b></div>
-      </div>
-      <div class="side-card">
-        <h4>ЭТОТ КАНДЗИ</h4>
-        <div class="side-row"><span>Значение</span><b>${esc(k.ru)}</b></div>
-        <div class="side-row"><span>Правильно написано</span><b>${isLearned ? '✓ 7 / 7' : `${Math.min(7, writes)} / 7`}</b></div>
-        ${isLearned ? `<div class="side-row"><span>Повторение сегодня</span><b>${review.done} / 3</b></div>` : ''}
-        <div class="side-row"><span>Ошибок</span><b>${rec ? (rec.bad || 0) : 0}</b></div>
-      </div>
-      <div class="side-card">
-        <h4>СЛОВА УРОКА</h4>
-        ${related.length
-          ? related.slice(0, 3).map(w => `<div class="side-row" style="display:block"><b>${esc(w.kanji || w.kana)}</b><br><span>${esc(w.kana)} · ${esc(w.ru)}</span></div>`).join('')
-          : '<p style="font-size:12px;color:var(--muted);line-height:1.6">В словах урока напрямую не встречается.</p>'}
       </div>`;
   }
 
@@ -1903,34 +1894,20 @@
     const writes = rec ? (rec.writes || 0) : 0;
     const learned = !!(rec && rec.learned);
     const review = learned ? Store.kanjiReview(k.char) : { done: 0, total: 3, complete: false };
-    const done = learned ? review.done : Math.min(7, writes);
-    const total = learned ? 3 : 7;
     const hint = studyHint(writes, ui.kanjiGuide);
     const guideVisible = hint.opacity > 0;
+    const romaji = [k.onR, k.kunR].filter(Boolean).join(' · ');
     return `
       <div class="study-focus">
         <div class="study-char kanji${ui.kanjiCharBlur ? ' blurred' : ''}" data-action="kanji-char-blur" role="button" tabindex="0" title="${ui.kanjiCharBlur ? 'Показать кандзи' : 'Скрыть кандзи'}">${k.char}</div>
-        <div class="study-readings">
-          <span class="k-reading"><b>音</b>${esc(k.on || '—')}</span>
-          <span class="k-reading"><b>訓</b>${esc(k.kun || '—')}</span>
-        </div>
+        <div class="k-romaji">${esc(romaji || '—')}</div>
         <div class="word-ru">${esc(k.ru)}</div>
-        <div class="word-tools">
-          <button class="btn btn-outline audio-round" data-speak="${esc(k.char)}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
-          <button class="btn btn-light btn-sm" data-action="kanji-char-blur">${ui.kanjiCharBlur ? 'Показать кандзи' : 'Скрыть кандзи'}</button>
-        </div>
       </div>
       <div class="hw-wrap">
-        <div class="hw-toolbar">
-          <div>
-            <div class="eyebrow">ОБВЕДИ И ПРОПИШИ</div>
-            <div class="study-headline">${learned ? `Повторение: ${done} / 3` : `Правильно написано: ${done} / 7`}</div>
-            ${studyDots(done, total)}
-          </div>
-          <div class="typing-actions" style="margin:0">
-            <button class="btn btn-sm btn-ghost" data-action="kanji-guide">${guideVisible ? 'Скрыть образец' : 'Показать образец'}</button>
-            <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
-          </div>
+        <div class="hw-toolbar hw-toolbar-3">
+          <button class="btn btn-sm btn-ghost" data-action="kanji-guide">${guideVisible ? 'Скрыть образец' : 'Показать образец'}</button>
+          <button class="btn btn-outline audio-round" data-speak="${esc(k.char)}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
+          <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
         </div>
         <div id="hwGrid" class="study-grid" data-study="kanji">${hwCellHTML(k.char, studyCellSize(), {
           study: 'kanji', opacity: hint.opacity, noArrows: hint.noArrows
@@ -1940,19 +1917,17 @@
         </div>
         <div class="feedback info" id="wordFeedback">${learned
           ? (review.complete ? 'Повторение на сегодня выполнено — красиво.' : `Напиши кандзи правильно ещё ${3 - review.done} ${plural(3 - review.done, 'раз', 'раза', 'раз')}.`)
-          : 'Пиши пальцем или мышкой. ● — начало штриха, ▲ — направление. 7 правильных написаний — и кандзи изучен.'}</div>
+          : ''}</div>
       </div>`;
   }
 
   function kanjiCardModeHTML(k) {
     const revealed = ui.kanjiRevealed;
+    const romaji = [k.onR, k.kunR].filter(Boolean).join(' · ');
     return `
       <div class="study-focus">
         <div class="study-char kanji">${k.char}</div>
-        <div class="study-readings">
-          <span class="k-reading"><b>音</b>${esc(k.on || '—')}</span>
-          <span class="k-reading"><b>訓</b>${esc(k.kun || '—')}</span>
-        </div>
+        <div class="k-romaji">${esc(romaji || '—')}</div>
         <div class="word-ru" ${revealed ? '' : 'style="filter:blur(9px);user-select:none"'}>${esc(k.ru)}</div>
         <div class="word-tools">
           <button class="btn btn-outline audio-round" data-speak="${esc(k.char)}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
@@ -1978,10 +1953,12 @@
       ui.kanjiQuiz = q;
     }
     const correctIndex = q.options.indexOf(q.answer);
+    const quizRomaji = [k.onR, k.kunR].filter(Boolean).join(' · ');
     return `
       <div class="study-focus" style="padding-bottom:0">
         <div class="eyebrow">ВЫБЕРИ ПРАВИЛЬНОЕ ЗНАЧЕНИЕ</div>
         <div class="study-char kanji">${q.char}</div>
+        <div class="k-romaji">${esc(quizRomaji || '—')}</div>
       </div>
       <div class="option-list study-quiz">
         ${q.options.map((o, i) => {
@@ -2032,20 +2009,15 @@
       return `
       <button class="kanji-card ${known ? 'learned' : ''}" data-action="kanji-select" data-char="${x.char}">
         <span class="k-char">${x.char}</span>
+        <span class="k-read">${esc(x.onR || x.kunR || '')}</span>
         <span class="k-meaning">${esc(x.ru)}</span>
-        <span class="k-read">${esc(x.on || x.kun)}</span>
       </button>`;
     };
 
     return `
     <section class="screen">
-      <div class="page-head">
-        <div class="copy">
-          <div class="eyebrow">УРОК 01 · РАЗДЕЛ 5</div>
-          <h1>Кандзи<span class="dim">.</span></h1>
-          <p class="lead">Пиши кандзи от руки: 7 правильных написаний — и он изучен. Для повторения — 3 написания.</p>
-        </div>
-        <div class="head-aside"><span class="chip">${learned} / ${D.KANJI.length}</span></div>
+      <div class="page-head page-head-compact">
+        <div class="copy"><h1>Кандзи<span class="dim">.</span></h1></div>
       </div>
       <div class="lesson-tabs">
         <a href="#lesson" data-nav="lesson">Обзор</a>
@@ -2069,7 +2041,6 @@
           <button data-action="kanji-group" data-group="numbers" class="${ui.kanjiGroup === 'numbers' ? 'active' : ''}">Числа</button>
           <button data-action="kanji-group" data-group="lesson" class="${ui.kanjiGroup === 'lesson' ? 'active' : ''}">Урок</button>
         </div>
-        <span class="hint" style="margin-left:auto;color:var(--faint);font-size:11px">7 написаний — изучено · 3 — повторение</span>
       </div>
 
       <div class="word-rail-wrap">
@@ -2098,15 +2069,6 @@
 
       <div class="kanji-section-title"><h3>Кандзи урока</h3><span class="hint" style="color:var(--faint);font-size:11px">1–2課</span></div>
       <div class="kanji-grid">${other.map(card).join('')}</div>
-
-      <div class="quote-card" style="margin-top:18px">
-        <span class="jp">漢字は少しずつ。</span>
-        <span>Выбери кандзи сверху или нажми на карточку — и тренируй написание.</span>
-      </div>
-      <p class="hint" style="margin-top:14px;color:var(--faint);font-size:11px;line-height:1.6">
-        Набор соответствует 漢字練習帳 I, раздел 1・2課: числа, 人 名 方 本 日 何 大 学 社 員 会 先 生 行 来 車.
-        Некоторые из них встречаются во втором уроке — это нормально для общего раздела 1–2課.
-      </p>
     </section>`;
   }
 
@@ -2782,10 +2744,6 @@
         Sound.flip();
         break;
       }
-      case 'word-kata':
-        ui.wordKata = !ui.wordKata;
-        redraw();
-        break;
       case 'word-kanji':
         ui.wordForceKanji = !ui.wordForceKanji;
         redraw();
@@ -2837,24 +2795,18 @@
         ui.kanaSelected = ds.mode === 'hiragana' ? 'あ' : 'ア';
         ui.kanaQuiz = null;
         ui.kanaRevealed = false;
-        ui.kanaGuide = null;
-        ui.kanaCharBlur = false;
         redraw();
         break;
       case 'kana-tab':
         ui.kanaTab = ds.tab;
         ui.kanaQuiz = null;
         ui.kanaRevealed = false;
-        ui.kanaGuide = null;
-        ui.kanaCharBlur = false;
         redraw();
         break;
       case 'kana-select': {
         ui.kanaSelected = ds.char;
         ui.kanaQuiz = null;
         ui.kanaRevealed = false;
-        ui.kanaGuide = null;
-        ui.kanaCharBlur = false;
         redraw();
         if (ds.scroll) {
           const card = $('#kanaCard');

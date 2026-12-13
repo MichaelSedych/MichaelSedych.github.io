@@ -426,6 +426,40 @@
     { char: '車', on: 'しゃ', kun: 'くるま', ru: 'машина', words: [{ jp: '車', kana: 'くるま', ru: 'машина' }, { jp: '電車', kana: 'でんしゃ', ru: 'электричка' }] }
   ];
 
+  /* Ромадзи для чтений кандзи: онъёми (китайское) и кунъёми (японское). */
+  const KANJI_ROMAJI = {
+    '一': ['ichi', 'hitotsu'],
+    '二': ['ni', 'futatsu'],
+    '三': ['san', 'mittsu'],
+    '四': ['shi · yon', 'yottsu'],
+    '五': ['go', 'itsutsu'],
+    '六': ['roku', 'muttsu'],
+    '七': ['shichi · nana', 'nanatsu'],
+    '八': ['hachi', 'yattsu'],
+    '九': ['kyuu · ku', 'kokonotsu'],
+    '十': ['juu', 'too'],
+    '人': ['jin · nin', 'hito'],
+    '名': ['mei', 'na'],
+    '方': ['hou', 'kata'],
+    '本': ['hon', 'moto'],
+    '日': ['nichi · jitsu', 'hi · ka'],
+    '何': ['ka', 'nani · nan'],
+    '大': ['dai · tai', 'ookii'],
+    '学': ['gaku', 'manabu'],
+    '社': ['sha', 'yashiro'],
+    '員': ['in', ''],
+    '会': ['kai · e', 'au'],
+    '先': ['sen', 'saki'],
+    '生': ['sei', 'ikiru · umareru'],
+    '行': ['kou · gyou', 'iku'],
+    '来': ['rai', 'kuru · kimasu'],
+    '車': ['sha', 'kuruma']
+  };
+  KANJI.forEach(k => {
+    const r = KANJI_ROMAJI[k.char];
+    if (r) { k.onR = r[0]; k.kunR = r[1]; }
+  });
+
   const WRITING = {
     model: {
       jp: 'はじめまして。わたしは マイク・ミラーです。\nアメリカから きました。\nIMCの しゃいんです。\nどうぞ よろしく おねがいします。',
