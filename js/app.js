@@ -2631,6 +2631,54 @@
     }
   }
 
+  /* Фон сайта */
+  function applyBackground(dataUrl) {
+    const has = !!dataUrl;
+    document.body.classList.toggle('has-bg', has);
+    if (has) document.body.style.setProperty('--site-bg-image', `url("${dataUrl}")`);
+    else document.body.style.removeProperty('--site-bg-image');
+
+    const preview = $('#bgPreview');
+    if (preview) {
+      preview.style.backgroundImage = has ? `url("${dataUrl}")` : '';
+      preview.classList.toggle('has-image', has);
+    }
+    const clearBtn = $('#bgClear');
+    if (clearBtn) clearBtn.disabled = !has;
+  }
+
+  function initBackground() {
+    applyBackground(Store.getBackground());
+  }
+
+  function readImageAsBackground(file, maxDim, quality) {
+    return new Promise((resolve, reject) => {
+      if (!file || !/^image\//.test(file.type)) { reject(new Error('not-image')); return; }
+      const reader = new FileReader();
+      reader.onerror = () => reject(new Error('read'));
+      reader.onload = () => {
+        const img = new Image();
+        img.onerror = () => reject(new Error('decode'));
+        img.onload = () => {
+          const limit = maxDim || 1920;
+          const ratio = Math.min(1, limit / Math.max(img.width, img.height));
+          const w = Math.max(1, Math.round(img.width * ratio));
+          const h = Math.max(1, Math.round(img.height * ratio));
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, w, h);
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality || 0.82));
+        };
+        img.src = String(reader.result);
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
   function openSettings() {
     const s = Store.state.settings;
     openSheet(`
@@ -2656,6 +2704,20 @@
           ${[5, 10, 15, 20, 29].map(n => `<option value="${n}" ${Number(s.dailyNew) === n ? 'selected' : ''}>${n}</option>`).join('')}
         </select>
       </div>
+      <div class="sheet-row sheet-row-bg">
+        <div class="bg-top">
+          <div>
+            <div class="label">Фон сайта</div>
+            <div class="desc">Фото из галереи заменит светлый фон</div>
+          </div>
+          <div class="bg-preview" id="bgPreview" aria-hidden="true"></div>
+        </div>
+        <div class="bg-actions">
+          <button class="btn btn-sm btn-outline" id="bgPick" type="button">Загрузить фото</button>
+          <button class="btn btn-sm btn-ghost" id="bgClear" type="button" disabled>Удалить фон</button>
+        </div>
+        <input type="file" id="bgFile" accept="image/*" hidden>
+      </div>
       <div class="sheet-row">
         <div><div class="label">Сбросить прогресс</div><div class="desc">Удалит SRS, кандзи и статистику</div></div>
         <button class="btn btn-sm btn-outline" data-action="reset-all" style="color:var(--red);border-color:rgba(207,75,75,.35)">Сбросить</button>
@@ -2665,6 +2727,7 @@
       </div>
       <p style="font-size:10.5px;color:var(--faint);margin-top:14px;line-height:1.5">Данные хранятся локально (localStorage). Прогресс не синхронизируется между устройствами.</p>
     `);
+    applyBackground(Store.getBackground());
     const sound = $('#setSound');
     if (sound) sound.addEventListener('change', () => {
       Store.state.settings.sound = sound.checked;
@@ -2683,6 +2746,33 @@
       Store.state.settings.dailyNew = Number(daily.value);
       Store.save();
       redraw();
+    });
+    const bgFile = $('#bgFile');
+    const bgPick = $('#bgPick');
+    if (bgPick && bgFile) bgPick.addEventListener('click', () => bgFile.click());
+    if (bgFile) bgFile.addEventListener('change', async () => {
+      const file = bgFile.files && bgFile.files[0];
+      bgFile.value = '';
+      if (!file) return;
+      if (!/^image\//.test(file.type)) { toast('Выбери изображение'); return; }
+      if (file.size > 30 * 1024 * 1024) { toast('Файл слишком большой'); return; }
+      try {
+        let dataUrl = await readImageAsBackground(file, 1920, 0.82);
+        if (!Store.saveBackground(dataUrl)) {
+          dataUrl = await readImageAsBackground(file, 1280, 0.72);
+          if (!Store.saveBackground(dataUrl)) { toast('Не удалось сохранить фон'); return; }
+        }
+        applyBackground(Store.getBackground());
+        toast('Фон установлен');
+      } catch (e) {
+        toast('Не удалось загрузить изображение');
+      }
+    });
+    const bgClear = $('#bgClear');
+    if (bgClear) bgClear.addEventListener('click', () => {
+      Store.clearBackground();
+      applyBackground('');
+      toast('Фон удалён');
     });
   }
 
@@ -3287,5 +3377,6 @@
   });
 
   // Старт
+  initBackground();
   redraw();
 })();

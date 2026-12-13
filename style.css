@@ -65,6 +65,19 @@ body {
 .b2 { width: 460px; height: 460px; background: #d5d7e6; top: 22%; right: -190px; opacity: 0.32; }
 .b3 { width: 420px; height: 420px; background: #e7e1d8; bottom: -180px; left: 18%; opacity: 0.26; }
 
+/* пользовательский фон — фото из галереи */
+body.has-bg {
+  background-image:
+    linear-gradient(rgba(250, 250, 252, 0.2), rgba(250, 250, 252, 0.2)),
+    var(--site-bg-image);
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  background-color: #e7e7ea;
+}
+body.has-bg .ambient { display: none; }
+
 .svg-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
 svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
 #i-home { fill: none; }
@@ -866,6 +879,17 @@ h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 6
 .sheet-row:last-of-type { border-bottom: 0; }
 .sheet-row .label { font-size: 13.5px; font-weight: 600; }
 .sheet-row .desc { font-size: 11px; color: var(--muted); margin-top: 3px; }
+.sheet-row-bg { flex-direction: column; align-items: stretch; gap: 12px; }
+.bg-top { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.bg-preview {
+  width: 88px; height: 56px; flex: none; border-radius: 10px;
+  border: 1px dashed var(--line-strong); background-color: rgba(255, 255, 255, 0.72);
+  background-position: center; background-size: cover; background-repeat: no-repeat;
+  transition: border-color .2s, box-shadow .2s;
+}
+.bg-preview.has-image { border-style: solid; border-color: rgba(29, 29, 31, 0.16); box-shadow: var(--shadow-sm); }
+.bg-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.bg-actions .btn { min-height: 36px; }
 .sheet-row select { height: 36px; border-radius: 9px; border: 1px solid var(--line-strong); background: #fff; padding: 0 9px; font-size: 12px; outline: none; }
 .sheet-foot { display: flex; gap: 8px; margin-top: 18px; }
 .switch { position: relative; width: 46px; height: 28px; flex: none; }

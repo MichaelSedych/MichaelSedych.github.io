@@ -3,6 +3,7 @@
   'use strict';
 
   const KEY = 'istudyj.v1';
+  const BG_KEY = 'istudyj.bg.v1';
   const DAY = 86400000;
 
   function todayKey(d) {
@@ -337,6 +338,25 @@
     save();
   }
 
+  /* Фон сайта храним отдельно, чтобы не раздувать основной прогресс. */
+  function getBackground() {
+    try { return localStorage.getItem(BG_KEY) || ''; } catch (e) { return ''; }
+  }
+
+  function saveBackground(dataUrl) {
+    try {
+      if (dataUrl) localStorage.setItem(BG_KEY, dataUrl);
+      else localStorage.removeItem(BG_KEY);
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function clearBackground() {
+    try { localStorage.removeItem(BG_KEY); } catch (e) { /* ignore */ }
+  }
+
   window.Store = {
     get state() { return state; },
     save, todayKey, addDays, diffDays,
@@ -345,6 +365,7 @@
     markKana, kanaRecord, kanaWrite, kanaReview, kanaQuizMark, kanaLearned,
     markKanji, kanjiRecord, kanjiWrite, kanjiReview, kanjiQuizMark,
     setKanjiLearned, kanjiLearned, learnedKanjiSet,
-    markDone, isDone, streak, activityLast, forecast, resetAll, touch
+    markDone, isDone, streak, activityLast, forecast, resetAll, touch,
+    getBackground, saveBackground, clearBackground
   };
 })();
