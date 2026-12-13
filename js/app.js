@@ -45,8 +45,7 @@
     practiceIndex: 0,
     practiceInput: '',
     practiceState: null,
-    practiceRu: false,
-    practiceRuBlur: false,
+
     practiceHand: false,
     practiceHandFor: null,
     hwSlide: 0,
@@ -605,8 +604,7 @@
           <button class="btn btn-outline audio-round" data-speak="${esc(wordTarget(word))}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
         </div>
         <div class="hw-wrap">
-          <div class="hw-toolbar">
-            <span class="eyebrow">ОБВЕДИ И ПРОПИШИ</span>
+          <div class="hw-toolbar hw-toolbar-end">
             <div class="typing-actions" style="margin:0">
               <button class="btn btn-sm btn-ghost" data-action="hw-guide">${ui.hwGuide ? 'Скрыть образец' : 'Показать образец'}</button>
               <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
@@ -635,12 +633,11 @@
         <button class="btn btn-outline" data-action="word-hint">Подсказка</button>
       </div>
       <div class="typing-area">
-        <div class="typing-label">НАПИШИ ПО-ЯПОНСКИ</div>
         <div class="typing-box-wrap">
           <input class="typing-input" id="wordInput" value="${esc(ui.wordInput)}" placeholder="romaji → かな" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text">
           <button class="typing-submit" data-action="word-check" aria-label="Проверить"><svg><use href="#i-check"/></svg></button>
         </div>
-        <div class="typing-preview" id="wordPreview">${ui.wordInput ? esc(KANA.romajiToKana(ui.wordInput)) : '<span class="hint">например, watashi → わたし</span>'}</div>
+        <div class="typing-preview" id="wordPreview">${ui.wordInput ? esc(KANA.romajiToKana(ui.wordInput)) : ''}</div>
         <div class="typing-actions">
           <button class="btn btn-light btn-sm" data-action="word-reveal">Показать ответ</button>
           <button class="btn btn-ghost btn-sm" data-action="word-next">Пропустить</button>
@@ -718,7 +715,7 @@
         const preview = $('#wordPreview');
         if (preview) preview.innerHTML = input.value
           ? esc(KANA.romajiToKana(input.value))
-          : '<span class="hint">например, watashi → わたし</span>';
+          : '';
         input.classList.remove('good', 'bad');
       });
       input.addEventListener('keydown', e => {
@@ -1264,13 +1261,18 @@
   }
 
   function studyCellSize() {
-    if (isNarrow()) return Math.max(170, Math.min(210, window.innerWidth - 180));
+    if (isNarrow()) return Math.max(166, Math.min(178, window.innerWidth - 214));
     return Math.max(190, Math.min(300, window.innerWidth - 56));
   }
 
   function sliderCellSize(big) {
     if (big) return Math.max(180, Math.min(250, Math.round(window.innerWidth * 0.62)));
-    return Math.max(150, Math.min(200, Math.round(window.innerWidth * 0.52)));
+    return Math.max(150, Math.min(182, Math.round(window.innerWidth * 0.46)));
+  }
+
+  function handCellSize() {
+    if (isNarrow()) return Math.max(196, Math.min(224, Math.round(window.innerWidth * 0.57)));
+    return 260;
   }
 
   function hwChars(str) {
@@ -1429,8 +1431,7 @@
       const slider = isNarrow() && hwChars(ex.kana).length > 1;
       body = `
         <div class="hw-wrap">
-          <div class="hw-toolbar">
-            <span class="eyebrow">ПРОПИШИ ВСЁ ПРЕДЛОЖЕНИЕ</span>
+          <div class="hw-toolbar hw-toolbar-end">
             <div class="typing-actions" style="margin:0">
               <button class="btn btn-sm btn-ghost" data-speak="${esc(ex.kana)}">Слушать</button>
               <button class="btn btn-sm btn-ghost" data-action="hw-guide">${ui.hwGuide ? 'Скрыть образец' : 'Показать образец'}</button>
@@ -1455,7 +1456,7 @@
                 <button class="btn btn-sm btn-dark" data-action="ex-hand-check">Распознать</button>
               </div>
             </div>
-            <div id="hwGrid">${blankHwCell(200)}</div>
+            <div id="hwGrid">${blankHwCell(handCellSize())}</div>
           </div>` : ''}`;
     }
 
@@ -1659,8 +1660,6 @@
     ui.practiceInput = '';
     ui.practiceHand = false;
     ui.practiceHandFor = null;
-    ui.practiceRu = false;
-    ui.practiceRuBlur = false;
     ui.hwSlide = 0;
     ui.buildFor = null;
     ui.buildPicked = [];
@@ -2415,12 +2414,11 @@
           <div class="word-note">${esc(word.note || '')}</div>
         </div>
         <div class="typing-area">
-          <div class="typing-label">ВСПОМНИ И НАПИШИ</div>
           <div class="typing-box-wrap">
             <input class="typing-input" id="reviewInput" value="${esc(r.input)}" placeholder="romaji → かな" autocomplete="off" autocapitalize="off" spellcheck="false">
             <button class="typing-submit" data-action="review-check" aria-label="Проверить"><svg><use href="#i-check"/></svg></button>
           </div>
-          <div class="typing-preview" id="reviewPreview">${r.input ? esc(KANA.romajiToKana(r.input)) : '<span class="hint">напиши слово по памяти</span>'}</div>
+          <div class="typing-preview" id="reviewPreview">${r.input ? esc(KANA.romajiToKana(r.input)) : ''}</div>
           <div class="typing-actions">
             <button class="btn btn-outline btn-sm" data-action="review-reveal">Показать ответ</button>
             <button class="btn btn-ghost btn-sm" data-action="review-next">Пропустить</button>
@@ -2509,7 +2507,7 @@
       input.addEventListener('input', () => {
         ui.review.input = input.value;
         const p = $('#reviewPreview');
-        if (p) p.innerHTML = input.value ? esc(KANA.romajiToKana(input.value)) : '<span class="hint">напиши слово по памяти</span>';
+        if (p) p.innerHTML = input.value ? esc(KANA.romajiToKana(input.value)) : '';
       });
       input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkReview(); } });
       if (!ui.review.answered) setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 100);
@@ -2940,8 +2938,6 @@
         ui.practiceInput = '';
         ui.practiceHand = false;
         ui.practiceHandFor = null;
-        ui.practiceRu = false;
-        ui.practiceRuBlur = false;
         ui.hwSlide = 0;
         ui.buildFor = null;
         ui.buildPicked = [];
@@ -2977,32 +2973,9 @@
       case 'ex-check':
         checkExercise();
         break;
-      case 'ex-hand':
-        ui.practiceHand = !ui.practiceHand;
-        if (!ui.practiceHand) ui.practiceState = null;
-        renderPracticeCard();
-        break;
       case 'ex-hand-check':
         checkHandParticle();
         break;
-      case 'ex-ru': {
-        ui.practiceRu = !ui.practiceRu;
-        const box = $('#exTranslation');
-        if (box) box.hidden = !ui.practiceRu;
-        if (el) el.textContent = ui.practiceRu ? 'Скрыть перевод' : 'Перевод';
-        break;
-      }
-      case 'ex-ru-blur': {
-        ui.practiceRuBlur = !ui.practiceRuBlur;
-        const text = $('#exTranslation .ex-translation-text');
-        if (text) text.classList.toggle('blurred', ui.practiceRuBlur);
-        if (el) {
-          el.textContent = ui.practiceRuBlur ? 'Показать' : 'Размыть';
-          el.setAttribute('aria-pressed', String(ui.practiceRuBlur));
-        }
-        Sound.flip();
-        break;
-      }
       case 'ex-reveal': {
         const ex = currentExercise();
         if (!ex || ex.type !== 'fill') break;
