@@ -126,6 +126,9 @@
     draw.addEventListener('pointerdown', begin);
     draw.addEventListener('pointermove', move);
     ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(ev => draw.addEventListener(ev, end));
+    ['selectstart', 'contextmenu', 'dragstart'].forEach(ev => {
+      cell.addEventListener(ev, e => e.preventDefault());
+    });
     draw.style.touchAction = 'none';
     draw.dataset.ready = '1';
   }

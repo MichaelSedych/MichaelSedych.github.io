@@ -2635,8 +2635,8 @@
   function applyBackground(dataUrl) {
     const has = !!dataUrl;
     document.body.classList.toggle('has-bg', has);
-    if (has) document.body.style.setProperty('--site-bg-image', `url("${dataUrl}")`);
-    else document.body.style.removeProperty('--site-bg-image');
+    const layer = $('#siteBg');
+    if (layer) layer.style.backgroundImage = has ? `url("${dataUrl}")` : '';
 
     const preview = $('#bgPreview');
     if (preview) {
@@ -2713,10 +2713,10 @@
           <div class="bg-preview" id="bgPreview" aria-hidden="true"></div>
         </div>
         <div class="bg-actions">
-          <button class="btn btn-sm btn-outline" id="bgPick" type="button">Загрузить фото</button>
+          <label class="btn btn-sm btn-outline" id="bgPick" for="bgFile">Загрузить фото</label>
           <button class="btn btn-sm btn-ghost" id="bgClear" type="button" disabled>Удалить фон</button>
         </div>
-        <input type="file" id="bgFile" accept="image/*" hidden>
+        <input type="file" id="bgFile" accept="image/*" class="sr-only" tabindex="-1">
       </div>
       <div class="sheet-row">
         <div><div class="label">Сбросить прогресс</div><div class="desc">Удалит SRS, кандзи и статистику</div></div>
@@ -2748,8 +2748,6 @@
       redraw();
     });
     const bgFile = $('#bgFile');
-    const bgPick = $('#bgPick');
-    if (bgPick && bgFile) bgPick.addEventListener('click', () => bgFile.click());
     if (bgFile) bgFile.addEventListener('change', async () => {
       const file = bgFile.files && bgFile.files[0];
       bgFile.value = '';
@@ -3334,6 +3332,13 @@
       if (!['listen-choice', 'listen-check-num', 'ex-choice', 'word-rate', 'test-choice', 'writing-copy'].includes(act.dataset.action)) Sound.click();
       handleAction(act.dataset.action, act.dataset, act);
     }
+  });
+
+  // В прописях не даём выделять текст/канву и вызывать меню долгим нажатием.
+  ['selectstart', 'contextmenu', 'dragstart'].forEach(ev => {
+    document.addEventListener(ev, e => {
+      if (e.target.closest('.hw-wrap, .study-focus')) e.preventDefault();
+    });
   });
 
   document.addEventListener('keydown', e => {
