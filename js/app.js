@@ -16,13 +16,11 @@
   const ui = {
     page: 'home',
     wordIndex: 0,
-    wordMode: 'type',
+    wordMode: 'write',
     wordForceKanji: false,
     wordRevealed: false,
-    wordHintCount: 0,
+    wordHidden: false,
     wordGraded: false,
-    wordAnswered: false,
-    wordInput: '',
     hwGuide: true,
     kanaMode: 'hiragana',
     kanaSelected: 'あ',
@@ -485,10 +483,8 @@
 
   function resetWordState() {
     ui.wordRevealed = false;
-    ui.wordHintCount = 0;
+    ui.wordHidden = false;
     ui.wordGraded = false;
-    ui.wordAnswered = false;
-    ui.wordInput = '';
     ui.wordForceKanji = false;
     ui.hwSlide = 0;
   }
@@ -563,18 +559,26 @@
   }
 
   function wordModeHTML(word) {
-    if (ui.wordMode === 'card') {
+    if (ui.wordMode === 'quiz') {
       const showRu = ui.wordRevealed;
+      const hidden = ui.wordHidden;
+      const display = wordDisplay(word, { wordPage: true });
       return `
         <div class="word-focus">
-          <div class="word-furigana">${word.kanji && wordDisplay(word, { wordPage: true }) === word.kanji ? esc(word.kana) : ''}</div>
-          <div class="word-big ${/[\u4e00-\u9fff]/.test(wordDisplay(word, { wordPage: true })) ? 'kanji' : ''}">${esc(wordDisplay(word, { wordPage: true }))}</div>
+          <div class="word-furigana${hidden ? ' blurred' : ''}"${hidden ? ' data-action="word-show-word" role="button" tabindex="0" title="Показать слово"' : ''}>${word.kanji && display === word.kanji ? esc(word.kana) : ''}</div>
+          <div class="word-big ${/[\u4e00-\u9fff]/.test(display) ? 'kanji' : ''}${hidden ? ' blurred' : ''}"${hidden ? ' data-action="word-show-word" role="button" tabindex="0" title="Показать слово"' : ''}>${esc(display)}</div>
           <div class="word-romaji">${esc(word.romaji)}</div>
           <div class="word-ru" ${showRu ? '' : 'style="filter:blur(9px);user-select:none"'}>${esc(word.ru)}</div>
-          <div class="word-note">${esc(word.note || '')}</div>
+          ${(() => {
+            const noteHidden = hidden || !showRu;
+            const noteAction = hidden ? 'word-show-word' : 'word-reveal';
+            const noteTitle = hidden ? 'Показать слово' : 'Показать перевод';
+            return `<div class="word-note${noteHidden ? ' blurred' : ''}"${noteHidden ? ` data-action="${noteAction}" role="button" tabindex="0" title="${noteTitle}"` : ''}>${esc(word.note || '')}</div>`;
+          })()}
         </div>
         <div class="word-tools">
           <button class="btn btn-outline audio-round" data-speak="${esc(wordTarget(word))}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
+          <button class="btn btn-light" data-action="word-toggle-word">${hidden ? 'Показать слово' : 'Скрыть слово'}</button>
           <button class="btn btn-light" data-action="word-reveal">${showRu ? 'Скрыть перевод' : 'Показать перевод'}</button>
         </div>
         ${showRu ? `
@@ -586,54 +590,24 @@
       `;
     }
 
-    if (ui.wordMode === 'write') {
-      const guideText = writeGuideText(word);
-      const slider = isNarrow() && hwChars(guideText).length > 1;
-      return `
-        <div class="word-focus write-focus">
-          <div class="word-big ${/[\u4e00-\u9fff]/.test(guideText) ? 'kanji' : ''}">${esc(guideText)}</div>
-          <div class="word-romaji">${esc(word.romaji)}</div>
-          <div class="word-ru">${esc(word.ru)}</div>
-        </div>
-        <div class="hw-wrap">
-          <div class="hw-toolbar hw-toolbar-3">
-            <button class="btn btn-sm btn-ghost" data-action="hw-guide">${ui.hwGuide ? 'Скрыть образец' : 'Показать образец'}</button>
-            <button class="btn btn-outline audio-round" data-speak="${esc(wordTarget(word))}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
-            <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
-          </div>
-          <div id="hwGrid"${slider ? ' class="hw-slider-host"' : ''}>${slider ? hwSliderHTML(guideText, sliderCellSize()) : hwCells(guideText, responsiveSize(148, 132))}</div>
-          <div class="typing-actions">
-            <button class="btn btn-dark" data-action="hw-check">Проверить написание</button>
-          </div>
-          <div class="feedback" id="wordFeedback"></div>
-        </div>`;
-    }
-
-    // type
+    const guideText = writeGuideText(word);
+    const slider = isNarrow() && hwChars(guideText).length > 1;
     return `
-      <div class="word-focus">
-        <div class="word-big" style="font-size:clamp(28px,5vw,40px);letter-spacing:-.02em;font-family:var(--font);color:var(--ink)">${esc(word.ru)}</div>
-        <div class="word-note">${esc(word.note || '')}</div>
-        ${ui.wordForceKanji ? `<div class="word-note" style="margin-top:12px;font-family:var(--font-jp);font-size:20px;color:var(--ink-2)">
-          ${esc(word.kanji || word.kana)}
-          <span style="font-family:var(--font);font-size:10px;color:var(--faint);display:block;margin-top:3px">кандзи-запись</span>
-        </div>` : ''}
+      <div class="word-focus write-focus">
+        <div class="word-big ${/[\u4e00-\u9fff]/.test(guideText) ? 'kanji' : ''}">${esc(guideText)}</div>
+        <div class="word-romaji">${esc(word.romaji)}</div>
+        <div class="word-ru">${esc(word.ru)}</div>
       </div>
-      <div class="word-tools">
-        <button class="btn btn-outline audio-round" data-speak="${esc(wordTarget(word))}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
-        <button class="btn btn-outline" data-action="word-hint">Подсказка</button>
-      </div>
-      <div class="typing-area">
-        <div class="typing-box-wrap">
-          <input class="typing-input" id="wordInput" value="${esc(ui.wordInput)}" placeholder="romaji → かな" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text">
-          <button class="typing-submit" data-action="word-check" aria-label="Проверить"><svg><use href="#i-check"/></svg></button>
+      <div class="hw-wrap">
+        <div class="hw-toolbar hw-toolbar-3">
+          <button class="btn btn-sm btn-ghost" data-action="hw-guide">${ui.hwGuide ? 'Скрыть образец' : 'Показать образец'}</button>
+          <button class="btn btn-outline audio-round" data-speak="${esc(wordTarget(word))}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
+          <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
         </div>
-        <div class="typing-preview" id="wordPreview">${ui.wordInput ? esc(KANA.romajiToKana(ui.wordInput)) : ''}</div>
+        <div id="hwGrid"${slider ? ' class="hw-slider-host"' : ''}>${slider ? hwSliderHTML(guideText, sliderCellSize()) : hwCells(guideText, responsiveSize(148, 132))}</div>
         <div class="typing-actions">
-          <button class="btn btn-light btn-sm" data-action="word-reveal">Показать ответ</button>
-          <button class="btn btn-ghost btn-sm" data-action="word-next">Пропустить</button>
+          <button class="btn btn-dark" data-action="hw-check">Проверить написание</button>
         </div>
-        <div class="feedback" id="wordFeedback"></div>
       </div>`;
   }
 
@@ -647,15 +621,17 @@
           <span class="chip ${st.cls}" id="wordStatus">${st.label}</span>
         </div>
         ${wordModeHTML(word)}
-        <div class="word-bottom">
-          <button class="btn btn-outline btn-sm" data-action="word-prev">← Назад</button>
-          <button class="btn btn-dark" data-action="word-next">${ui.wordIndex === WORDS.length - 1 ? 'В начало' : 'Следующее слово'} <span class="arrow">→</span></button>
+        <div class="kana-write-actions word-actions">
+          <button class="btn btn-outline btn-sm kana-arrow" data-action="word-prev" aria-label="Предыдущее слово">←</button>
+          <button class="btn btn-dark" data-action="word-random">Случайное слово</button>
+          <button class="btn btn-outline btn-sm kana-arrow" data-action="word-next" aria-label="Следующее слово">→</button>
         </div>
       </article>`;
   }
 
   function renderWords() {
     ui.wordIndex = Math.max(0, Math.min(WORDS.length - 1, ui.wordIndex));
+    if (ui.wordMode !== 'quiz') ui.wordMode = 'write';
     if (!WORDS.length) return '<section class="screen">Нет слов</section>';
     return `
     <section class="screen">
@@ -675,9 +651,8 @@
 
       <div class="practice-head">
         <div class="segmented" role="tablist" aria-label="Режим слова">
-          <button data-action="word-mode" data-mode="type" class="${ui.wordMode === 'type' ? 'active' : ''}">Печатать</button>
           <button data-action="word-mode" data-mode="write" class="${ui.wordMode === 'write' ? 'active' : ''}">Писать</button>
-          <button data-action="word-mode" data-mode="card" class="${ui.wordMode === 'card' ? 'active' : ''}">Карточка</button>
+          <button data-action="word-mode" data-mode="quiz" class="${ui.wordMode === 'quiz' ? 'active' : ''}">Проверка</button>
         </div>
         ${currentWord().kanji ? `<div class="segmented" role="tablist" aria-label="Показ записи">
           <button data-action="word-kanji" class="${ui.wordForceKanji ? 'active' : ''}">Кандзи</button>
@@ -698,21 +673,6 @@
     Handwriting.bindAll($('#wordCardWrap') || APP);
     layoutHwSliders();
     mountHwSliderGestures();
-    const input = $('#wordInput');
-    if (input) {
-      input.addEventListener('input', () => {
-        ui.wordInput = input.value;
-        const preview = $('#wordPreview');
-        if (preview) preview.innerHTML = input.value
-          ? esc(KANA.romajiToKana(input.value))
-          : '';
-        input.classList.remove('good', 'bad');
-      });
-      input.addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); checkWordTyping(); }
-      });
-      setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 160);
-    }
   }
 
   function refreshWordCard() {
@@ -721,26 +681,6 @@
     Handwriting.bindAll($('#wordCardWrap') || APP);
     layoutHwSliders();
     mountHwSliderGestures();
-    const input = $('#wordInput');
-    if (input) {
-      input.addEventListener('input', () => {
-        ui.wordInput = input.value;
-        const preview = $('#wordPreview');
-        if (preview) preview.innerHTML = input.value ? esc(KANA.romajiToKana(input.value)) : '<span class="hint">например, watashi → わたし</span>';
-        input.classList.remove('good', 'bad');
-      });
-      input.addEventListener('keydown', e => {
-        if (e.key === 'Enter') { e.preventDefault(); checkWordTyping(); }
-      });
-      try { input.focus({ preventScroll: true }); } catch (e) {}
-    }
-  }
-
-  function wordFeedback(html, type) {
-    const f = $('#wordFeedback');
-    if (!f) return;
-    f.className = 'feedback ' + (type || 'info');
-    f.innerHTML = html;
   }
 
   function gradeWord(q) {
@@ -748,44 +688,6 @@
     Store.grade(w.id, q);
     ui.wordGraded = true;
     return Store.getCard(w.id);
-  }
-
-  function checkWordTyping() {
-    const input = $('#wordInput');
-    if (!input) return;
-    const word = currentWord();
-    const raw = input.value;
-    if (!raw.trim()) { input.focus(); return; }
-    const kana = KANA.romajiToKana(raw);
-    const ok = KANA.matchKana(kana, word.kana);
-    ui.wordInput = raw;
-
-    if (ok) {
-      if (!ui.wordGraded) gradeWord(ui.wordHintCount > 0 ? 3 : 5);
-      ui.wordAnswered = true;
-      input.classList.remove('bad');
-      input.classList.add('good');
-      Sound.correct();
-      wordFeedback(`Верно: <span class="answer">${esc(word.kana)}</span><span class="small">${esc(word.kanji || '')} · ${esc(word.ru)}</span>`, 'success');
-      const status = $('#wordStatus');
-      const st = wordStatus(word);
-      if (status) { status.className = 'chip ' + st.cls; status.textContent = st.label; }
-      const side = $('#wordSide');
-      if (side) side.innerHTML = wordSideHTML(word);
-      // Автоматически к следующему слову не переходим, чтобы можно было посмотреть ответ.
-    } else {
-      if (!ui.wordGraded) gradeWord(1);
-      ui.wordAnswered = true;
-      input.classList.remove('good');
-      input.classList.add('bad');
-      Sound.wrong();
-      wordFeedback(`Не совсем. Правильно: <span class="answer">${esc(word.kana)}</span><span class="small">${esc(word.romaji)} · ${esc(word.ru)}</span>`, 'error');
-      const status = $('#wordStatus');
-      const st = wordStatus(word);
-      if (status) { status.className = 'chip ' + st.cls; status.textContent = st.label; }
-      const side = $('#wordSide');
-      if (side) side.innerHTML = wordSideHTML(word);
-    }
   }
 
   /* ========================================================================
@@ -944,6 +846,7 @@
       <div class="study-focus" style="padding-bottom:0">
         <div class="eyebrow">ВЫБЕРИ ПРАВИЛЬНОЕ ЧТЕНИЕ</div>
         <div class="study-char">${esc(q.char)}</div>
+        <button class="btn btn-outline audio-round kana-quiz-audio" data-speak="${esc(q.char)}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
       </div>
       <div class="option-list study-quiz">
         ${q.options.map((o, i) => {
@@ -956,11 +859,6 @@
             <span class="letter">${String.fromCharCode(65 + i)}</span><span>${esc(o)}</span>
           </button>`;
         }).join('')}
-      </div>
-      <div class="hw-toolbar hw-toolbar-3 quiz-audio-row">
-        <span></span>
-        <button class="btn btn-outline audio-round" data-speak="${esc(q.char)}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
-        <span></span>
       </div>
       <div class="kana-write-actions">
         <button class="btn btn-outline btn-sm kana-arrow" data-action="kana-prev" aria-label="Назад">←</button>
@@ -1050,7 +948,7 @@
       </div>
 
       <div class="kana-chart-section">
-        <h3 style="margin-bottom:12px">Озвонение</h3>
+        <h3 style="margin-bottom:12px">Озвончение</h3>
         ${voiced.map(row => `<div class="kana-row">${row.map(cell).join('')}</div>`).join('')}
       </div>
 
@@ -2767,7 +2665,7 @@
         redraw();
         break;
       case 'word-mode':
-        ui.wordMode = ds.mode;
+        ui.wordMode = ds.mode === 'quiz' ? 'quiz' : 'write';
         resetWordState();
         redraw();
         break;
@@ -2781,38 +2679,33 @@
         resetWordState();
         redraw();
         break;
-      case 'word-check':
-        checkWordTyping();
+      case 'word-random': {
+        if (WORDS.length > 1) {
+          let next = ui.wordIndex;
+          while (next === ui.wordIndex) next = Math.floor(Math.random() * WORDS.length);
+          ui.wordIndex = next;
+        }
+        resetWordState();
+        redraw();
         break;
-      case 'word-reveal': {
-        const w = currentWord();
-        ui.wordAnswered = true;
-        if (ui.wordMode === 'card') {
+      }
+      case 'word-toggle-word':
+        ui.wordHidden = !ui.wordHidden;
+        Sound.flip();
+        redraw();
+        break;
+      case 'word-show-word':
+        ui.wordHidden = false;
+        Sound.flip();
+        redraw();
+        break;
+      case 'word-reveal':
+        if (ui.wordMode === 'quiz') {
           ui.wordRevealed = !ui.wordRevealed;
           Sound.flip();
           redraw();
-          break;
         }
-        if (!ui.wordGraded) gradeWord(0);
-        ui.wordRevealed = true;
-        ui.wordInput = w.kana;
-        const input = $('#wordInput');
-        if (input) { input.value = w.kana; input.classList.add('bad'); }
-        const p = $('#wordPreview'); if (p) p.textContent = w.kana;
-        Sound.flip();
-        wordFeedback(`Ответ: <span class="answer">${esc(w.kana)}</span><span class="small">${esc(w.romaji)} · ${esc(w.ru)}</span>`, 'info');
-        const side = $('#wordSide');
-        if (side) side.innerHTML = wordSideHTML(w);
         break;
-      }
-      case 'word-hint': {
-        const w = currentWord();
-        const target = wordTarget(w);
-        ui.wordHintCount = Math.min(target.length, ui.wordHintCount + 1);
-        wordFeedback(`Подсказка: <span class="answer">${esc(target.slice(0, ui.wordHintCount))}…</span>`, 'info');
-        Sound.flip();
-        break;
-      }
       case 'word-kanji':
         ui.wordForceKanji = !ui.wordForceKanji;
         redraw();
@@ -2849,11 +2742,11 @@
           Sound.correct();
           if (ui.page === 'words' && !ui.wordGraded) gradeWord(4);
           ui.wordGraded = true;
-          wordFeedback('Похоже на образец. Хорошо.', 'success');
           confetti();
+          toast('Похоже на образец. Хорошо.');
         } else {
           Sound.wrong();
-          wordFeedback('Форма пока отличается. Попробуй ещё или открой образец.', 'error');
+          toast('Форма пока отличается — попробуй ещё');
         }
         break;
       }

@@ -335,7 +335,7 @@ h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 6
 .head-aside { display: flex; align-items: center; gap: 10px; flex: none; padding-top: 6px; }
 
 .lesson-tabs {
-  display: flex; gap: 6px; overflow-x: auto; padding: 5px; margin: 0 0 24px;
+  display: flex; gap: 6px; overflow-x: auto; padding: 5px; margin: 18px 0 24px;
   border-radius: 999px; background: rgba(255, 255, 255, 0.48); border: 1px solid rgba(255, 255, 255, 0.7);
   scrollbar-width: none;
 }
@@ -435,9 +435,12 @@ h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 6
 .word-romaji { font-size: 13px; color: var(--faint); letter-spacing: 0.05em; }
 .word-ru { font-size: clamp(17px, 2.4vw, 22px); font-weight: 600; letter-spacing: -0.02em; margin-top: 16px; }
 .word-note { max-width: 470px; margin: 10px auto 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
+.word-note.blurred { filter: blur(6px); user-select: none; }
+.word-note[role="button"] { cursor: pointer; }
+.word-actions { margin-top: 18px; }
 .word-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 20px 0 6px; }
 .word-tools .btn { min-height: 36px; padding: 0 13px; font-size: 12px; }
-.word-tools .audio-round { width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 50%; }
+.audio-round { width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 50%; flex: none; }
 
 .typing-area { margin-top: 10px; }
 .typing-box-wrap { position: relative; max-width: 520px; margin: 0 auto; }
@@ -519,7 +522,7 @@ button, a, .word-dot, .kana-cell, .study-char { touch-action: manipulation; }
 .hw-toolbar-3 { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
 .hw-toolbar-3 > :last-child { justify-self: end; }
 .hw-toolbar-3 > :first-child { justify-self: start; }
-.quiz-audio-row { margin: 14px 0 0; }
+.kana-quiz-audio { margin-top: 16px; }
 .kana-write-actions { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
 .kana-write-actions .btn-dark { min-width: 150px; }
 .kana-arrow { width: 46px; min-width: 46px; min-height: 46px; padding: 0; font-size: 17px; }
