@@ -27,11 +27,9 @@
     kanaMode: 'hiragana',
     kanaSelected: 'あ',
     kanaTab: 'write',
-    kanaRevealed: false,
     kanaGuide: null,
     kanaCharBlur: false,
     kanaQuiz: null,
-    kanaQuizInput: '',
     kanjiIndex: 0,
     kanjiGroup: 'all',
     kanjiTab: 'write',
@@ -853,7 +851,6 @@
     const next = all[(i + delta + all.length) % all.length];
     ui.kanaSelected = next[0];
     ui.kanaQuiz = null;
-    ui.kanaRevealed = false;
     redraw();
   }
 
@@ -928,20 +925,6 @@
       </div>`;
   }
 
-  function kanaCardModeHTML(selected, reading) {
-    const revealed = ui.kanaRevealed;
-    return `
-      <div class="study-focus">
-        <div class="study-char">${esc(selected)}</div>
-        <div class="study-romaji" ${revealed ? '' : 'style="filter:blur(9px);user-select:none"'}>${esc(reading)}</div>
-        <div class="word-tools">
-          <button class="btn btn-outline audio-round" data-speak="${esc(selected)}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
-          <button class="btn btn-light" data-action="kana-reveal">${revealed ? 'Скрыть чтение' : 'Показать чтение'}</button>
-        </div>
-        <div class="word-note">${revealed ? `Звучание: ${esc(reading)}` : 'Вспомни, как читается знак, и произнеси вслух.'}</div>
-      </div>`;
-  }
-
   function buildKanaQuiz(char) {
     const pool = kanaAll();
     const target = pool.find(x => x[0] === char) || pool[0];
@@ -974,13 +957,16 @@
           </button>`;
         }).join('')}
       </div>
-      <div class="typing-actions" style="margin-top:16px">
-        <button class="btn btn-outline btn-sm" data-action="speak" data-speak="${esc(q.char)}">Слушать знак</button>
-        <button class="btn ${q.answered ? 'btn-dark' : 'btn-light'}" data-action="kana-quiz-next">${q.answered ? 'Следующий знак' : 'Другой знак'} <span class="arrow">→</span></button>
+      <div class="hw-toolbar hw-toolbar-3 quiz-audio-row">
+        <span></span>
+        <button class="btn btn-outline audio-round" data-speak="${esc(q.char)}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
+        <span></span>
       </div>
-      ${q.answered ? `<div class="feedback ${q.picked === correctIndex ? 'success' : 'error'}" style="margin-top:14px">${q.picked === correctIndex
-        ? `Верно: <span class="answer">${esc(q.answer)}</span>`
-        : `Правильно: <span class="answer">${esc(q.answer)}</span>`}</div>` : ''}`;
+      <div class="kana-write-actions">
+        <button class="btn btn-outline btn-sm kana-arrow" data-action="kana-prev" aria-label="Назад">←</button>
+        <button class="btn btn-dark" data-action="${q.answered ? 'kana-next' : 'kana-quiz-random'}">${q.answered ? 'Следующий знак' : 'Случайный знак'}</button>
+        <button class="btn btn-outline btn-sm kana-arrow" data-action="kana-next" aria-label="Следующий знак">→</button>
+      </div>`;
   }
 
   function newKanaQuiz() {
@@ -992,7 +978,6 @@
     }
     ui.kanaSelected = x[0];
     ui.kanaTab = 'quiz';
-    ui.kanaRevealed = false;
     ui.kanaQuiz = buildKanaQuiz(x[0]);
     redraw();
   }
@@ -1008,6 +993,7 @@
     }
     const selected = ui.kanaSelected;
     const reading = kanaReading(selected);
+    if (ui.kanaTab !== 'quiz') ui.kanaTab = 'write';
     const rec = kanaRec(mode, selected);
     const idx = all.findIndex(x => x[0] === selected);
     const learnedChar = !!(rec && rec.learned);
@@ -1037,7 +1023,6 @@
       <div class="kana-toolbar">
         <div class="segmented" role="tablist" aria-label="Режим азбуки">
           <button data-action="kana-tab" data-tab="write" class="${ui.kanaTab === 'write' ? 'active' : ''}">Писать</button>
-          <button data-action="kana-tab" data-tab="card" class="${ui.kanaTab === 'card' ? 'active' : ''}">Карточка</button>
           <button data-action="kana-tab" data-tab="quiz" class="${ui.kanaTab === 'quiz' ? 'active' : ''}">Проверка</button>
         </div>
       </div>
@@ -1053,11 +1038,7 @@
               <span class="counter">${mode === 'hiragana' ? 'ХИРАГАНА' : 'КАТАКАНА'} ${idx >= 0 ? String(idx + 1).padStart(2, '0') : '—'} / ${all.length}</span>
               <span class="chip ${status.cls}">${status.label}</span>
             </div>
-            ${ui.kanaTab === 'quiz' ? kanaQuizHTML(selected, reading) : ui.kanaTab === 'card' ? kanaCardModeHTML(selected, reading) : kanaWriteHTML(selected, reading, rec)}
-            ${ui.kanaTab === 'write' ? '' : `<div class="word-bottom">
-              <button class="btn btn-outline btn-sm" data-action="kana-prev">← Назад</button>
-              <button class="btn btn-dark" data-action="kana-next">${idx === all.length - 1 ? 'В начало' : 'Следующий знак'} <span class="arrow">→</span></button>
-            </div>`}
+            ${ui.kanaTab === 'quiz' ? kanaQuizHTML(selected, reading) : kanaWriteHTML(selected, reading, rec)}
           </article>
         </div>
         <aside class="word-side">${kanaSideHTML(selected, reading, rec)}</aside>
@@ -2882,19 +2863,16 @@
         ui.kanaMode = ds.mode;
         ui.kanaSelected = ds.mode === 'hiragana' ? 'あ' : 'ア';
         ui.kanaQuiz = null;
-        ui.kanaRevealed = false;
         redraw();
         break;
       case 'kana-tab':
-        ui.kanaTab = ds.tab;
+        ui.kanaTab = ds.tab === 'quiz' ? 'quiz' : 'write';
         ui.kanaQuiz = null;
-        ui.kanaRevealed = false;
         redraw();
         break;
       case 'kana-select': {
         ui.kanaSelected = ds.char;
         ui.kanaQuiz = null;
-        ui.kanaRevealed = false;
         redraw();
         if (ds.scroll) {
           const card = $('#kanaCard');
@@ -2933,11 +2911,6 @@
         Sound.flip();
         break;
       }
-      case 'kana-reveal':
-        ui.kanaRevealed = !ui.kanaRevealed;
-        Sound.flip();
-        redraw();
-        break;
       case 'kana-quiz-choice': {
         const q = ui.kanaQuiz;
         if (!q || q.answered) break;
@@ -2950,10 +2923,7 @@
         redraw();
         break;
       }
-      case 'kana-quiz-start':
-        newKanaQuiz();
-        break;
-      case 'kana-quiz-next':
+      case 'kana-quiz-random':
         newKanaQuiz();
         break;
 

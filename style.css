@@ -519,6 +519,7 @@ button, a, .word-dot, .kana-cell, .study-char { touch-action: manipulation; }
 .hw-toolbar-3 { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px; }
 .hw-toolbar-3 > :last-child { justify-self: end; }
 .hw-toolbar-3 > :first-child { justify-self: start; }
+.quiz-audio-row { margin: 14px 0 0; }
 .kana-write-actions { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
 .kana-write-actions .btn-dark { min-width: 150px; }
 .kana-arrow { width: 46px; min-width: 46px; min-height: 46px; padding: 0; font-size: 17px; }
