@@ -1065,12 +1065,12 @@
 
       <div class="kana-chart-section">
         <div class="kanji-section-title"><h3>Основные знаки</h3><span class="hint" style="color:var(--faint);font-size:11px">46 знаков</span></div>
-        ${rows.map(row => `<div class="kana-row"><div class="kana-row-label"></div>${row.map(cell).join('')}</div>`).join('')}
+        ${rows.map(row => `<div class="kana-row">${row.map(cell).join('')}</div>`).join('')}
       </div>
 
       <div class="kana-chart-section">
         <h3 style="margin-bottom:12px">Озвонение</h3>
-        ${voiced.map(row => `<div class="kana-row"><div class="kana-row-label"></div>${row.map(cell).join('')}</div>`).join('')}
+        ${voiced.map(row => `<div class="kana-row">${row.map(cell).join('')}</div>`).join('')}
       </div>
 
       <div class="kana-chart-section">
