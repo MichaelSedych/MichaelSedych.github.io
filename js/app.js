@@ -19,7 +19,6 @@
     wordMode: 'write',
     wordForceKanji: false,
     wordRevealed: false,
-    wordHidden: false,
     wordGraded: false,
     hwGuide: true,
     kanaMode: 'hiragana',
@@ -483,7 +482,6 @@
 
   function resetWordState() {
     ui.wordRevealed = false;
-    ui.wordHidden = false;
     ui.wordGraded = false;
     ui.wordForceKanji = false;
     ui.hwSlide = 0;
@@ -561,24 +559,18 @@
   function wordModeHTML(word) {
     if (ui.wordMode === 'quiz') {
       const showRu = ui.wordRevealed;
-      const hidden = ui.wordHidden;
       const display = wordDisplay(word, { wordPage: true });
       return `
         <div class="word-focus">
-          <div class="word-furigana${hidden ? ' blurred' : ''}"${hidden ? ' data-action="word-show-word" role="button" tabindex="0" title="Показать слово"' : ''}>${word.kanji && display === word.kanji ? esc(word.kana) : ''}</div>
-          <div class="word-big ${/[\u4e00-\u9fff]/.test(display) ? 'kanji' : ''}${hidden ? ' blurred' : ''}"${hidden ? ' data-action="word-show-word" role="button" tabindex="0" title="Показать слово"' : ''}>${esc(display)}</div>
+          <div class="word-furigana">${word.kanji && display === word.kanji ? esc(word.kana) : ''}</div>
+          <div class="word-big ${/[\u4e00-\u9fff]/.test(display) ? 'kanji' : ''}">${esc(display)}</div>
           <div class="word-romaji">${esc(word.romaji)}</div>
           <div class="word-ru" ${showRu ? '' : 'style="filter:blur(9px);user-select:none"'}>${esc(word.ru)}</div>
-          ${(() => {
-            const noteHidden = hidden || !showRu;
-            const noteAction = hidden ? 'word-show-word' : 'word-reveal';
-            const noteTitle = hidden ? 'Показать слово' : 'Показать перевод';
-            return `<div class="word-note${noteHidden ? ' blurred' : ''}"${noteHidden ? ` data-action="${noteAction}" role="button" tabindex="0" title="${noteTitle}"` : ''}>${esc(word.note || '')}</div>`;
-          })()}
+          <div class="word-note${showRu ? '' : ' blurred'}"${showRu ? '' : ' data-action="word-reveal" role="button" tabindex="0" title="Показать перевод"'}>${esc(word.note || '')}</div>
         </div>
-        <div class="word-tools">
+        <div class="hw-toolbar hw-toolbar-3 word-quiz-tools">
+          <span></span>
           <button class="btn btn-outline audio-round" data-speak="${esc(wordTarget(word))}" aria-label="Слушать"><svg><use href="#i-sound"/></svg></button>
-          <button class="btn btn-light" data-action="word-toggle-word">${hidden ? 'Показать слово' : 'Скрыть слово'}</button>
           <button class="btn btn-light" data-action="word-reveal">${showRu ? 'Скрыть перевод' : 'Показать перевод'}</button>
         </div>
         ${showRu ? `
@@ -623,7 +615,7 @@
         ${wordModeHTML(word)}
         <div class="kana-write-actions word-actions">
           <button class="btn btn-outline btn-sm kana-arrow" data-action="word-prev" aria-label="Предыдущее слово">←</button>
-          <button class="btn btn-dark" data-action="word-random">Случайное слово</button>
+          <button class="btn btn-outline" data-action="word-random">Случайное слово</button>
           <button class="btn btn-outline btn-sm kana-arrow" data-action="word-next" aria-label="Следующее слово">→</button>
         </div>
       </article>`;
@@ -2689,16 +2681,6 @@
         redraw();
         break;
       }
-      case 'word-toggle-word':
-        ui.wordHidden = !ui.wordHidden;
-        Sound.flip();
-        redraw();
-        break;
-      case 'word-show-word':
-        ui.wordHidden = false;
-        Sound.flip();
-        redraw();
-        break;
       case 'word-reveal':
         if (ui.wordMode === 'quiz') {
           ui.wordRevealed = !ui.wordRevealed;

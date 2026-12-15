@@ -143,8 +143,13 @@ img { max-width: 100%; }
   display: grid; place-items: center; color: var(--ink-3);
   transition: background 0.18s, transform 0.18s var(--ease), border-color 0.18s;
 }
-.icon-btn:hover { background: rgba(255, 255, 255, 0.72); border-color: rgba(255, 255, 255, 0.8); transform: scale(1.06); }
+.icon-btn:focus { outline: none; }
+.icon-btn:focus:not(:focus-visible) { background: transparent; border-color: transparent; }
+.icon-btn:focus-visible { outline: 2px solid rgba(29, 29, 31, 0.28); outline-offset: 2px; }
 .icon-btn:active { transform: scale(0.94); }
+@media (hover: hover) {
+  .icon-btn:hover { background: rgba(255, 255, 255, 0.72); border-color: rgba(255, 255, 255, 0.8); transform: scale(1.06); }
+}
 
 /* ==========================================================================
    Каркас
@@ -416,7 +421,7 @@ h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 6
 .word-rail .kana-dot { font-family: var(--font-jp); font-size: 15px; }
 .word-rail .kana-dot.wide { font-size: 11px; letter-spacing: -.03em; }
 .word-dot {
-  flex: none; width: 34px; height: 34px; border-radius: 11px; border: 1px solid transparent;
+  flex: none; width: 34px; height: 34px; border-radius: 50%; border: 1px solid transparent;
   background: rgba(255, 255, 255, 0.5); color: var(--muted); font-size: 11px; font-weight: 650;
   font-variant-numeric: tabular-nums; transition: 0.18s;
 }
@@ -438,6 +443,7 @@ h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 6
 .word-note.blurred { filter: blur(6px); user-select: none; }
 .word-note[role="button"] { cursor: pointer; }
 .word-actions { margin-top: 18px; }
+.word-quiz-tools { margin: 18px 0 0; }
 .word-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; margin: 20px 0 6px; }
 .word-tools .btn { min-height: 36px; padding: 0 13px; font-size: 12px; }
 .audio-round { width: 38px; height: 38px; min-height: 38px; padding: 0; border-radius: 50%; flex: none; }
@@ -509,7 +515,8 @@ h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 6
 
 /* письмо от руки */
 .hw-wrap { margin-top: 6px; }
-.hw-cell, .hw-cell *, .study-char, .study-focus, .kana-cell, .word-dot {
+.hw-cell, .hw-cell *, .study-char, .study-focus, .kana-cell, .word-dot,
+.word-card, .word-card *, .hw-wrap, .hw-wrap * {
   -webkit-user-select: none;
   user-select: none;
   -webkit-touch-callout: none;
@@ -567,8 +574,8 @@ button, a, .word-dot, .kana-cell, .study-char { touch-action: manipulation; }
   display: grid; place-items: center; cursor: pointer; box-shadow: 0 4px 14px rgba(0, 0, 0, .08);
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
 }
-.hw-slider-nav.prev { left: -4px; }
-.hw-slider-nav.next { right: -4px; }
+.hw-slider-nav.prev { left: 4px; }
+.hw-slider-nav.next { right: 4px; }
 .hw-slider-nav:disabled { opacity: 0; pointer-events: none; }
 .hw-slide-caption {
   text-align: center; font-family: var(--font-jp); font-size: 13px; line-height: 1.7;
@@ -1014,7 +1021,7 @@ button, a, .word-dot, .kana-cell, .study-char { touch-action: manipulation; }
   .kana-toolbar .segmented button { padding: 5px 10px; font-size: 11px; }
   .word-rail-wrap { margin-bottom: 5px; }
   .word-rail { padding: 2px 2px 4px; }
-  .word-dot { width: 30px; height: 30px; border-radius: 9px; }
+  .word-dot { width: 30px; height: 30px; border-radius: 50%; }
   .word-card { border-radius: 22px; }
   .word-card-top { margin-bottom: 6px; }
   .word-focus { padding: 0 0 6px; }
