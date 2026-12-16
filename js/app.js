@@ -3179,10 +3179,10 @@
     }
   });
 
-  // В прописях не даём выделять текст/канву и вызывать меню долгим нажатием.
+  // В прописях и карточках не даём выделять текст/канву и вызывать меню долгим нажатием.
   ['selectstart', 'contextmenu', 'dragstart'].forEach(ev => {
     document.addEventListener(ev, e => {
-      if (e.target.closest('.hw-wrap, .study-focus')) e.preventDefault();
+      if (e.target.closest && e.target.closest('.hw-wrap, .study-focus, .word-card')) e.preventDefault();
     });
   });
 
