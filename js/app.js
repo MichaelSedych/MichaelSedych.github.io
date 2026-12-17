@@ -39,9 +39,7 @@
     practiceIndex: 0,
     practiceInput: '',
     practiceState: null,
-
-    practiceHand: false,
-    practiceHandFor: null,
+    practiceChoice: null,
     hwSlide: 0,
     buildPicked: [],
     buildOrder: null,
@@ -565,7 +563,7 @@
           <div class="word-furigana">${word.kanji && display === word.kanji ? esc(word.kana) : ''}</div>
           <div class="word-big ${/[\u4e00-\u9fff]/.test(display) ? 'kanji' : ''}">${esc(display)}</div>
           <div class="word-romaji">${esc(word.romaji)}</div>
-          <div class="word-ru" ${showRu ? '' : 'style="filter:blur(9px);user-select:none"'}>${esc(word.ru)}</div>
+          <div class="word-ru${showRu ? '' : ' blurred'}"${showRu ? '' : ' data-action="word-reveal" role="button" tabindex="0" title="Показать перевод"'}>${esc(word.ru)}</div>
           <div class="word-note${showRu ? '' : ' blurred'}"${showRu ? '' : ' data-action="word-reveal" role="button" tabindex="0" title="Показать перевод"'}>${esc(word.note || '')}</div>
         </div>
         <div class="hw-toolbar hw-toolbar-3 word-quiz-tools">
@@ -955,13 +953,6 @@
     // Навигация и выбор знаков работают через общий делегированный обработчик.
   }
 
-  function feedbackSet(html, type) {
-    const f = $('#wordFeedback');
-    if (!f) return;
-    f.className = 'feedback ' + (type || 'info');
-    f.innerHTML = html;
-  }
-
   function checkKanaWriting(root) {
     const cells = [...root.querySelectorAll('.hw-cell')];
     if (!cells.length) return;
@@ -977,20 +968,13 @@
       Sound.correct();
       if (!wasLearned && rec.learned) {
         confetti();
-        toast('Знак изучен! 7 / 7');
       } else if (wasLearned && rec.reviewWrites >= 3) {
         Sound.complete();
-        toast('Повторение выполнено — 3 / 3');
-      } else {
-        toast(rec.learned ? `Верно! Повторение ${rec.reviewWrites} / 3` : `Верно! ${rec.writes} / 7`);
       }
       redraw();
     } else {
       Store.kanaWrite(ui.kanaMode, ui.kanaSelected, false);
       Sound.wrong();
-      feedbackSet(multi
-        ? 'Один из знаков пока отличается. Проверь форму обоих и попробуй ещё раз.'
-        : 'Форма пока отличается. Попробуй ещё раз или открой образец.', 'error');
     }
   }
 
@@ -1009,18 +993,13 @@
       Sound.correct();
       if (!wasLearned && rec.learned) {
         confetti();
-        toast('Кандзи изучен! 7 / 7');
       } else if (wasLearned && rec.reviewWrites >= 3) {
         Sound.complete();
-        toast('Повторение выполнено — 3 / 3');
-      } else {
-        toast(rec.learned ? `Верно! Повторение ${rec.reviewWrites} / 3` : `Верно! ${rec.writes} / 7`);
       }
       redraw();
     } else {
       Store.kanjiWrite(k.char, false);
       Sound.wrong();
-      feedbackSet('Форма пока отличается. Попробуй ещё раз или открой образец.', 'error');
     }
   }
 
@@ -1149,11 +1128,6 @@
     return Math.max(150, Math.min(182, Math.round(window.innerWidth * 0.46)));
   }
 
-  function handCellSize() {
-    if (isNarrow()) return Math.max(196, Math.min(224, Math.round(window.innerWidth * 0.57)));
-    return 260;
-  }
-
   function hwChars(str) {
     return [...String(str)].filter(c => /[\u3041-\u3096\u30a1-\u30f6\u30fc\u4e00-\u9fff]/.test(c));
   }
@@ -1264,35 +1238,23 @@
     });
   }
 
-  function blankHwCell(size) {
-    return `<div class="hw-cell" data-char="" data-size="${size}">
-      <div class="hw-guide" style="opacity:0"></div>
-      <canvas class="hw-draw"></canvas>
-    </div>`;
-  }
-
-  function exCanHand(ex) {
-    return !!ex && ex.type === 'fill' && Array.isArray(ex.answers) && ex.answers.every(a => a.length <= 4);
-  }
-
   function exerciseCardHTML() {
     const ex = currentExercise();
     if (!ex) return '';
     const done = Store.isDone('exercises', ex.id);
     const st = ui.practiceState;
     if (ex.type === 'build') buildOrderFor(ex);
-    const canHand = exCanHand(ex);
-    if (canHand && ui.practiceHandFor !== ex.id) {
-      ui.practiceHand = true;
-      ui.practiceHandFor = ex.id;
-    }
 
     let body = '';
     if (ex.type === 'choice') {
+      const answeredOk = !!(st && st.type === 'success');
       body = `
         <div class="ex-sentence">${esc(ex.sentence)}</div>
         <div class="option-list">
-          ${ex.options.map((o, i) => `<button class="option-btn" data-action="ex-choice" data-i="${i}"><span class="letter">${String.fromCharCode(65 + i)}</span><span>${esc(o)}</span></button>`).join('')}
+          ${ex.options.map((o, i) => {
+            const cls = answeredOk && ui.practiceChoice === i ? ' correct' : '';
+            return `<button class="option-btn${cls}" data-action="ex-choice" data-i="${i}" ${answeredOk ? 'disabled' : ''}><span class="letter">${String.fromCharCode(65 + i)}</span><span>${esc(o)}</span></button>`;
+          }).join('')}
         </div>`;
     } else if (ex.type === 'build') {
       const picked = ui.buildPicked;
@@ -1326,17 +1288,7 @@
           ${ex.before ? esc(ex.before) : ''}
           <input class="blank-input ${wide ? 'wide' : ''}" id="exInput" value="${esc(ui.practiceInput)}" placeholder="${wide ? 'ответ' : '?'}" autocomplete="off" autocapitalize="off" spellcheck="false">
           ${ex.after ? esc(ex.after) : ''}
-        </div>
-        ${canHand && ui.practiceHand ? `
-          <div class="hw-wrap hand-pad">
-            <div class="hw-toolbar hw-toolbar-end">
-              <div class="typing-actions" style="margin:0">
-                <button class="btn btn-sm btn-outline" data-action="hw-clear">Очистить</button>
-                <button class="btn btn-sm btn-dark" data-action="ex-hand-check">Распознать</button>
-              </div>
-            </div>
-            <div id="hwGrid">${blankHwCell(handCellSize())}</div>
-          </div>` : ''}`;
+        </div>`;
     }
 
     const feedback = st ? `<div class="feedback ${st.type}" style="margin-top:16px">${st.html}</div>` : '<div class="feedback" id="exFeedback" style="margin-top:16px"></div>';
@@ -1353,7 +1305,7 @@
         <div class="ex-actions">
           <button class="btn btn-ghost btn-sm" data-action="ex-prev">← Назад</button>
           ${ex.type !== 'choice' ? `<button class="btn btn-dark" data-action="ex-check">Проверить</button>` : ''}
-          ${ex.type === 'fill' ? `<button class="btn btn-outline" data-action="ex-reveal">Показать ответ</button>` : ''}
+          ${ex.type === 'fill' ? `<button class="btn btn-outline" data-action="ex-reveal">${st && st.reveal ? 'Скрыть ответ' : 'Показать ответ'}</button>` : ''}
           <button class="btn btn-light" data-action="ex-next">${ui.practiceIndex >= practiceList().length - 1 ? 'Сначала сета' : 'Следующее'} <span class="arrow">→</span></button>
         </div>
       </article>`;
@@ -1371,7 +1323,7 @@
       if (input) {
         input.addEventListener('input', () => { ui.practiceInput = input.value; input.classList.remove('good', 'bad'); });
         input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); checkExercise(); } });
-        if (!ui.practiceState && !ui.practiceHand) setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 80);
+        if (!ui.practiceState) setTimeout(() => { try { input.focus({ preventScroll: true }); } catch (e) {} }, 80);
       }
     }
   }
@@ -1425,12 +1377,7 @@
     let shown = '';
     if (ex.type === 'fill') {
       const v = ui.practiceInput;
-      if (!v.trim()) {
-        const canvas = ui.practiceHand ? $('#hwGrid .hw-draw') : null;
-        if (canvas && canvas.dataset.ink) { checkHandParticle(); return; }
-        toast('Впиши ответ');
-        return;
-      }
+      if (!v.trim()) { toast('Впиши ответ'); return; }
       ok = ex.answers.some(a => answerMatches(v, [a]));
       shown = ex.answers[0];
     } else if (ex.type === 'build') {
@@ -1441,20 +1388,17 @@
       const res = Handwriting.checkAll($('#hwGrid'));
       if (!res.filled) { toast('Напиши предложение хотя бы частично'); return; }
       ok = res.good >= Math.max(1, Math.ceil(res.cells * 0.6));
-      shown = ex.kana;
-      if (!ok) {
-        Sound.wrong();
-        const fb = $('#exFeedback');
-        if (fb) {
-          fb.className = 'feedback error';
-          fb.innerHTML = `Пока не похоже на образец: ${res.good} из ${res.cells} знаков уверенно совпали. Попробуй ещё или открой образец.`;
-        }
-        return;
-      }
+      if (!ok) { Sound.wrong(); return; }
+      Store.markDone('exercises', ex.id);
+      Sound.correct();
+      confetti();
+      ui.practiceState = null;
+      redraw();
+      return;
     }
     ui.practiceState = ok
       ? { type: 'success', html: `Верно. <span class="answer">${esc(shown)}</span><span class="small">${esc(ex.explain || '')}</span>` }
-      : { type: 'error', html: `Пока нет. ${ex.answers ? 'Правильно: <span class="answer">' + esc(shown) + '</span>' : '<span class="small">Попробуй ещё раз или посмотри подсказку.</span>'}` };
+      : { type: 'error', html: `Пока нет. <span class="small">Попробуй ещё раз.</span>` };
     if (ok) {
       Store.markDone('exercises', ex.id);
       Sound.correct();
@@ -1465,80 +1409,13 @@
     }
   }
 
-  function recognizeHandwriting(canvas, extra) {
-    const candidates = new Set();
-    ['hiragana', 'katakana'].forEach(mode => {
-      KANA.rowsFor(mode).flat().filter(Boolean).forEach(x => candidates.add(x[0]));
-      KANA.voicedFor(mode).flat().filter(Boolean).forEach(x => candidates.add(x[0]));
-    });
-    // Целые частицы/слова, которые встречаются в коротких ответах.
-    ['じゃ', 'では', 'から', 'どなた', 'なんさい'].forEach(x => candidates.add(x));
-    (extra || []).forEach(x => candidates.add(x));
-    let best = null;
-    candidates.forEach(text => {
-      const r = Handwriting.compareCanvasSmart(canvas, text);
-      if (!r || r.empty) return;
-      if (r.ratio <= 0.06 || r.ratio >= 6) return;
-      if (!best || r.score > best.score) best = { text, score: r.score, ratio: r.ratio };
-    });
-    return best;
-  }
-
-  function checkHandParticle() {
-    const ex = currentExercise();
-    if (!ex || !ex.answers) return;
-    const canvas = $('#hwGrid .hw-draw');
-    if (!canvas) return;
-    const best = recognizeHandwriting(canvas, ex.answers);
-    if (!best || best.score < 0.28) {
-      Sound.wrong();
-      const fb = $('#exFeedback');
-      if (fb) {
-        fb.className = 'feedback error';
-        fb.innerHTML = 'Не удалось уверенно распознать. Попробуй ещё раз, напиши крупнее или впиши текстом.';
-      }
-      return;
-    }
-
-    ui.practiceInput = best.text;
-    const input = $('#exInput');
-    if (input) {
-      input.value = best.text;
-      input.classList.remove('good');
-      input.classList.add('bad');
-    }
-    const ok = ex.answers.some(a => answerMatches(best.text, [a]));
-    if (ok) {
-      checkExercise();
-      return;
-    }
-
-    // Важно: вставляем именно то, что распознано, и показываем ошибку.
-    Sound.wrong();
-    ui.practiceState = {
-      type: 'error',
-      html: `Ты написал(а): <span class="answer">${esc(best.text)}</span>. Это неверный ответ. Правильно: <span class="answer">${esc(ex.answers[0])}</span>.<span class="small">${esc(ex.explain || '')}</span>`
-    };
-    const fb = $('#exFeedback');
-    if (fb) {
-      fb.className = 'feedback error';
-      fb.innerHTML = ui.practiceState.html;
-    }
-    const doneChip = $('.ex-source .chip.green');
-    if (doneChip) {
-      doneChip.className = 'chip red';
-      doneChip.textContent = 'ошибка';
-    }
-  }
-
   function goPractice(delta) {
     const list = practiceList();
     if (!list.length) return;
     ui.practiceIndex = (ui.practiceIndex + delta + list.length) % list.length;
     ui.practiceState = null;
+    ui.practiceChoice = null;
     ui.practiceInput = '';
-    ui.practiceHand = false;
-    ui.practiceHandFor = null;
     ui.hwSlide = 0;
     ui.buildFor = null;
     ui.buildPicked = [];
@@ -2725,10 +2602,8 @@
           if (ui.page === 'words' && !ui.wordGraded) gradeWord(4);
           ui.wordGraded = true;
           confetti();
-          toast('Похоже на образец. Хорошо.');
         } else {
           Sound.wrong();
-          toast('Форма пока отличается — попробуй ещё');
         }
         break;
       }
@@ -2820,9 +2695,8 @@
         ui.practiceSet = ds.set;
         ui.practiceIndex = 0;
         ui.practiceState = null;
+        ui.practiceChoice = null;
         ui.practiceInput = '';
-        ui.practiceHand = false;
-        ui.practiceHandFor = null;
         ui.hwSlide = 0;
         ui.buildFor = null;
         ui.buildPicked = [];
@@ -2833,38 +2707,33 @@
         if (!ex || ex.type !== 'choice') break;
         const i = Number(ds.i);
         const ok = i === ex.answer;
-        Sound[ok ? 'correct' : 'wrong']();
         if (ok) {
+          Sound.correct();
           Store.markDone('exercises', ex.id);
+          ui.practiceChoice = i;
           ui.practiceState = { type: 'success', html: `Верно. <span class="answer">${esc(ex.options[ex.answer])}</span><span class="small">${esc(ex.explain || '')}</span>` };
           confetti();
+          redraw();
         } else {
-          ui.practiceState = { type: 'error', html: `Неверно. Правильный ответ подсвечен зелёным.` };
-          const fb = $('#exFeedback');
-          if (fb) { fb.className = 'feedback error'; fb.innerHTML = 'Неверно. Правильный ответ подсвечен зелёным.'; }
-          // подсветим правильный вариант и ошибку
-          const card = el.closest('.option-list');
-          if (card) {
-            $$('.option-btn', card).forEach((b, bi) => {
-              b.disabled = true;
-              if (bi === ex.answer) b.classList.add('correct');
-              if (bi === i) b.classList.add('wrong');
-            });
+          Sound.wrong();
+          if (el) {
+            el.classList.add('wrong');
+            el.disabled = true;
           }
         }
-        if (ok) redraw();
         break;
       }
       case 'ex-check':
         checkExercise();
         break;
-      case 'ex-hand-check':
-        checkHandParticle();
-        break;
       case 'ex-reveal': {
         const ex = currentExercise();
         if (!ex || ex.type !== 'fill') break;
-        ui.practiceState = { type: 'info', html: `Ответ: <span class="answer">${esc(ex.answers[0])}</span><span class="small">${esc(ex.explain || '')}</span>` };
+        if (ui.practiceState && ui.practiceState.reveal) {
+          ui.practiceState = null;
+        } else {
+          ui.practiceState = { type: 'info', reveal: true, html: `Ответ: <span class="answer">${esc(ex.answers[0])}</span><span class="small">${esc(ex.explain || '')}</span>` };
+        }
         Sound.flip();
         renderPracticeCard();
         break;
@@ -3191,6 +3060,12 @@
       if (!$('#sheetBackdrop').hidden) closeSheet();
     }
     if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest('input, textarea, select, button, a')) {
+      const actEl = e.target.closest('[data-action][role="button"]');
+      if (actEl) {
+        e.preventDefault();
+        actEl.click();
+        return;
+      }
       const navEl = e.target.closest('[data-nav]');
       if (navEl) {
         e.preventDefault();

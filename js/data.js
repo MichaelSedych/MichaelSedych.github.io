@@ -163,45 +163,45 @@
   /* Упражнения: A — частицы, B — выбор, C — сборка фраз, D — рабочая тетрадь и числа. */
   const EXERCISES = [
     {
-      id: 'a1', set: 'A', type: 'fill', source: '本冊 · 練習A 1',
+      id: 'a1', set: 'A', type: 'choice', source: '本冊 · 練習A 1',
       prompt: 'Вставь частицу темы.',
-      before: 'わたし', after: 'マイク・ミラーです。',
-      answers: ['は'], hint: 'Частица читается «ва».',
+      sentence: 'わたし ＿＿ マイク・ミラーです。',
+      options: ['は', 'も', 'の'], answer: 0,
       explain: 'わたしは — «что касается меня».'
     },
     {
-      id: 'a2', set: 'A', type: 'fill', source: '本冊 · 練習A 1',
+      id: 'a2', set: 'A', type: 'choice', source: '本冊 · 練習A 1',
       prompt: 'Вставь частицу.',
-      before: 'ワンさん', after: '医者です。',
-      answers: ['は'], hint: 'Тема предложения.',
+      sentence: 'ワンさん ＿＿ 医者です。',
+      options: ['は', 'の', 'も'], answer: 0,
       explain: 'ワンさんは 医者です。 — Г-н Ван врач.'
     },
     {
-      id: 'a3', set: 'A', type: 'fill', source: '本冊 · 練習A 1',
+      id: 'a3', set: 'A', type: 'choice', source: '本冊 · 練習A 1',
       prompt: 'Вставь частицу темы.',
-      before: 'カリナさん', after: '先生です。',
-      answers: ['は'], hint: 'Тема предложения.',
+      sentence: 'カリナさん ＿＿ 先生です。',
+      options: ['も', 'は', 'じゃ'], answer: 1,
       explain: 'カリナさんは 先生です。 — Г-жа Карина преподаватель.'
     },
     {
-      id: 'a4', set: 'A', type: 'fill', source: '本冊 · 練習A 4',
+      id: 'a4', set: 'A', type: 'choice', source: '本冊 · 練習A 4',
       prompt: 'Свяжи организацию и должность.',
-      before: 'ミラーさんは IMC', after: '社員です。',
-      answers: ['の'], hint: 'Принадлежность.',
+      sentence: 'ミラーさんは IMC ＿＿ 社員です。',
+      options: ['の', 'も', 'は'], answer: 0,
       explain: 'IMCの社員 — сотрудник IMC.'
     },
     {
-      id: 'a5', set: 'A', type: 'fill', source: '本冊 · 練習A 5',
+      id: 'a5', set: 'A', type: 'choice', source: '本冊 · 練習A 5',
       prompt: 'Покажи, что сказуемое такое же.',
-      before: 'サントスさん', after: '会社員です。',
-      answers: ['も'], hint: '«Тоже».',
+      sentence: 'サントスさん ＿＿ 会社員です。',
+      options: ['も', 'の', 'じゃ'], answer: 0,
       explain: 'も заменяет は: «Сантос тоже сотрудник».'
     },
     {
-      id: 'a6', set: 'A', type: 'fill', source: '本冊 · 例文 4',
+      id: 'a6', set: 'A', type: 'choice', source: '本冊 · 例文 4',
       prompt: 'Вежливый вопрос «кто?».',
-      before: 'あの方は', after: 'ですか。',
-      answers: ['どなた'], hint: 'Вежливый аналог だれ.',
+      sentence: 'あの方は ＿＿ ですか。',
+      options: ['だれ', 'どなた', 'どれ'], answer: 1,
       explain: 'あの方は どなたですか。 — Кто тот человек?'
     },
     {
@@ -257,7 +257,7 @@
 
     {
       id: 'c1', set: 'C', type: 'build', source: '本冊 · 練習B 1',
-      prompt: 'Собери предложение.',
+      prompt: 'Собери предложение «Г-н Миллер — американец».',
       words: ['ミラーさん', 'は', 'アメリカ人', 'です'],
       answer: 'ミラーさんは アメリカ人です。',
       hint: 'Миллер — американец.',
@@ -265,7 +265,7 @@
     },
     {
       id: 'c2', set: 'C', type: 'build', source: '本冊 · 練習B 3',
-      prompt: 'Собери отрицательное предложение.',
+      prompt: 'Собери отрицательное предложение «Г-н Сантос не студент».',
       words: ['サントスさん', 'は', '学生', 'じゃ', 'ありません'],
       answer: 'サントスさんは 学生じゃ ありません。',
       hint: 'Сантос не студент.',
@@ -273,7 +273,7 @@
     },
     {
       id: 'c3', set: 'C', type: 'build', source: '本冊 · 練習B 4',
-      prompt: 'Собери вопрос.',
+      prompt: 'Собери вопрос «Г-н Миллер — сотрудник фирмы?».',
       words: ['ミラーさん', 'は', '会社員', 'です', 'か'],
       answer: 'ミラーさんは 会社員ですか。',
       hint: 'Миллер — сотрудник фирмы?',

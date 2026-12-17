@@ -439,6 +439,8 @@ h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 6
 .word-big.kanji { letter-spacing: 0.09em; }
 .word-romaji { font-size: 13px; color: var(--faint); letter-spacing: 0.05em; }
 .word-ru { font-size: clamp(17px, 2.4vw, 22px); font-weight: 600; letter-spacing: -0.02em; margin-top: 16px; }
+.word-ru.blurred { filter: blur(9px); user-select: none; cursor: pointer; }
+.word-ru[role="button"] { cursor: pointer; }
 .word-note { max-width: 470px; margin: 10px auto 0; color: var(--muted); font-size: 12px; line-height: 1.55; }
 .word-note.blurred { filter: blur(6px); user-select: none; }
 .word-note[role="button"] { cursor: pointer; }
@@ -493,8 +495,6 @@ h3 { font-size: 17px; line-height: 1.25; letter-spacing: -0.02em; font-weight: 6
 }
 .blur-toggle:hover { background: rgba(76, 110, 245, 0.1); }
 .sentence-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 7px; }
-.hand-pad { padding-top: 8px; border-top: 1px solid var(--line); margin-top: 8px; }
-.hand-pad #hwGrid { display: flex; justify-content: center; }
 
 .word-bottom { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: auto; padding-top: 22px; }
 .word-side { display: flex; flex-direction: column; gap: 12px; position: sticky; top: 84px; min-width: 0; }
