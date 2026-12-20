@@ -535,6 +535,7 @@ button, a, .word-dot, .kana-cell, .study-char { touch-action: manipulation; }
 .kana-quiz-audio { margin-top: 16px; }
 .kana-write-actions { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 12px; }
 .kana-write-actions .btn-dark { min-width: 150px; }
+.kana-write-actions .kana-random-btn { white-space: nowrap; }
 .kana-arrow { width: 46px; min-width: 46px; min-height: 46px; padding: 0; font-size: 17px; }
 .hw-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .hw-cell { position: relative; border-radius: 16px; overflow: hidden; background:
@@ -1037,9 +1038,10 @@ button, a, .word-dot, .kana-cell, .study-char { touch-action: manipulation; }
   .write-focus .word-ru { margin-top: 2px; font-size: 14px; }
   .k-romaji { margin-top: 4px; font-size: 12.5px; }
   .hw-toolbar-3 { gap: 6px; }
-  .kana-write-actions { gap: 8px; margin-top: 10px; }
-  .kana-write-actions .btn-dark { min-width: 132px; }
-  .kana-arrow { width: 42px; min-width: 42px; min-height: 42px; }
+  .kana-write-actions { gap: 6px; margin-top: 10px; }
+  .kana-write-actions .btn-dark { min-width: 0; padding: 0 12px; font-size: 11px; }
+  .kana-write-actions .kana-random-btn { padding: 0 10px; font-size: 11px; }
+  .kana-arrow { width: 36px; min-width: 36px; min-height: 36px; }
   .word-tools { margin: 5px 0 0; }
   .word-tools .audio-round { width: 34px; height: 34px; min-height: 34px; }
   .word-quiz-tools { margin-top: 10px; }

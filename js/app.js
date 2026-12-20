@@ -814,6 +814,7 @@
         })).join('')}</div>
         <div class="kana-write-actions">
           <button class="btn btn-outline btn-sm kana-arrow" data-action="kana-prev" aria-label="Назад">←</button>
+          <button class="btn btn-outline btn-sm kana-random-btn" data-action="kana-random" aria-label="Случайная кана">Случайная кана</button>
           <button class="btn btn-dark" data-action="hw-check">Проверить</button>
           <button class="btn btn-outline btn-sm kana-arrow" data-action="kana-next" aria-label="Следующий знак">→</button>
         </div>
@@ -2656,6 +2657,20 @@
       case 'kana-next':
         stepKana(1);
         break;
+      case 'kana-random': {
+        const pool = kanaAll();
+        if (pool.length) {
+          let next = ui.kanaSelected;
+          let guard = 0;
+          while (pool.length > 1 && next === ui.kanaSelected && guard++ < 12) {
+            next = pool[Math.floor(Math.random() * pool.length)][0];
+          }
+          ui.kanaSelected = next;
+          ui.kanaQuiz = null;
+          redraw();
+        }
+        break;
+      }
       case 'kana-guide': {
         const rec = kanaRec(ui.kanaMode, ui.kanaSelected);
         const hint = studyHint(rec ? rec.writes || 0 : 0, ui.kanaGuide);
