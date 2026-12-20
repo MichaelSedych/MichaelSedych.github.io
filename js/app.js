@@ -19,6 +19,7 @@
     wordMode: 'write',
     wordForceKanji: false,
     wordRevealed: false,
+    wordCharBlur: false,
     wordGraded: false,
     hwGuide: true,
     kanaMode: 'hiragana',
@@ -584,9 +585,12 @@
     const slider = isNarrow() && hwChars(guideText).length > 1;
     return `
       <div class="word-focus write-focus">
-        <div class="word-big ${/[\u4e00-\u9fff]/.test(guideText) ? 'kanji' : ''}">${esc(guideText)}</div>
+        <div class="word-big ${/[\u4e00-\u9fff]/.test(guideText) ? 'kanji ' : ''}${ui.wordCharBlur ? 'blurred' : ''}" data-action="word-char-blur" role="button" tabindex="0" title="${ui.wordCharBlur ? 'Показать слово' : 'Скрыть слово'}">${esc(guideText)}</div>
         <div class="word-romaji">${esc(word.romaji)}</div>
         <div class="word-ru">${esc(word.ru)}</div>
+        <div class="word-tools">
+          <button class="btn btn-light btn-sm" data-action="word-char-blur">${ui.wordCharBlur ? 'Показать слово' : 'Скрыть слово'}</button>
+        </div>
       </div>
       <div class="hw-wrap">
         <div class="hw-toolbar hw-toolbar-3">
@@ -2569,6 +2573,22 @@
         ui.wordForceKanji = !ui.wordForceKanji;
         redraw();
         break;
+      case 'word-char-blur': {
+        ui.wordCharBlur = !ui.wordCharBlur;
+        const card = $('#wordCard');
+        if (card) {
+          const big = $('.write-focus .word-big', card);
+          if (big) {
+            big.classList.toggle('blurred', ui.wordCharBlur);
+            big.title = ui.wordCharBlur ? 'Показать слово' : 'Скрыть слово';
+          }
+          $$('button[data-action="word-char-blur"]', card).forEach(btn => {
+            btn.textContent = ui.wordCharBlur ? 'Показать слово' : 'Скрыть слово';
+          });
+        }
+        Sound.flip();
+        break;
+      }
       case 'word-rate':
         gradeWord(Number(ds.q));
         if (Number(ds.q) >= 4) Sound.correct(); else Sound.wrong();
