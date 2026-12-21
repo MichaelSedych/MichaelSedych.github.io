@@ -482,7 +482,6 @@
   function resetWordState() {
     ui.wordRevealed = false;
     ui.wordGraded = false;
-    ui.wordForceKanji = false;
     ui.hwSlide = 0;
   }
 
